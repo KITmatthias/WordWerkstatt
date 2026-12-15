@@ -1,8 +1,12 @@
 services:
   wordwerkstatt:
     build: .
+    image: wordwerkstatt:latest
+    container_name: wordwerkstatt
     ports:
-      - "8080:8080"
+      - "8080:8080" #Server-Port:Container-Port 
     volumes:
       - ./daten:/daten
+    environment:
+      WORDWERKSTATT_ADRESSE: "http://localhost:8080" #Server
     restart: unless-stopped

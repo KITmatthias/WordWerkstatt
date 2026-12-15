@@ -1,5 +1,21 @@
+# Git und Editoren
+.git
+.gitignore
+.vs
+.vscode
+.embedder
+
+# Python-Zwischendateien und Entwicklung
 .venv
-daten
 __pycache__
+*.pyc
 .pytest_cache
 tests
+
+# Daten gehören nie ins Image, sie kommen über das Volume
+daten
+
+# Dokumentation, die das Programm nicht braucht
+WordWerkstatt-Praesentation
+*.docx
+ToDos.txt
