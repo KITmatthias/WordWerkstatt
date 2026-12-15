@@ -1,0 +1,8 @@
+{
+  "id": "std-12-aufzaehlung",
+  "titel": "Eine Aufzählung machen",
+  "stufe": 3,
+  "anleitung": "Eine Aufzählung hat vor jeder Zeile einen Punkt. So wird eine Liste übersichtlich.",
+  "reihenfolge": 12,
+  "standard": true
+}

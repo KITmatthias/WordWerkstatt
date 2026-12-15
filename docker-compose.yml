@@ -1,0 +1,8 @@
+services:
+  wordwerkstatt:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./daten:/daten
+    restart: unless-stopped

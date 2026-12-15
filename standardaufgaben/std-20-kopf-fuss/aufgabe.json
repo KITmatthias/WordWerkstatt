@@ -1,0 +1,8 @@
+{
+  "id": "std-20-kopf-fuss",
+  "titel": "Kopfzeile und Seitenzahl",
+  "stufe": 4,
+  "anleitung": "Die Kopfzeile steht oben auf jeder Seite, die Fußzeile unten. Dort steht oft die Seitenzahl.",
+  "reihenfolge": 20,
+  "standard": true
+}

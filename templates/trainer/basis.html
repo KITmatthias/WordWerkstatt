@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block main_klasse %}breit{% endblock %}
+{% block kopf_rechts %}
+  <span>Trainerbereich</span>
+  <a class="knopf hell klein" href="{{ url_for('trainer_abmelden') }}">Abmelden</a>
+{% endblock %}
+{% block inhalt %}
+<nav class="trainer-nav">
+  {% set ep = request.endpoint %}
+  <a href="{{ url_for('trainer_uebersicht') }}" class="{{ 'aktiv' if ep == 'trainer_uebersicht' }}">📊 Fortschritt</a>
+  <a href="{{ url_for('trainer_lernende') }}" class="{{ 'aktiv' if ep.startswith('trainer_lernende') or ep.startswith('trainer_lernender') or ep == 'trainer_versuch' }}">👥 Lernende</a>
+  <a href="{{ url_for('trainer_aufgaben') }}" class="{{ 'aktiv' if ep.startswith('trainer_aufgabe') }}">📝 Aufgaben</a>
+  <a href="{{ url_for('trainer_einstellungen') }}" class="{{ 'aktiv' if ep == 'trainer_einstellungen' }}">⚙️ Einstellungen</a>
+  <a href="{{ url_for('anmeldung') }}">↩ Zur Anmeldeseite</a>
+</nav>
+{% block trainer %}{% endblock %}
+{% endblock %}

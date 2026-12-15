@@ -1,0 +1,8 @@
+ - Münzen für 75% erreicht bei jeder Aufgabe.
+ - Zusätzlich Diamant für 100% erreicht.
+ - Unterkatigorisieren der Stufen
+ - Stufen in Rookie Challenger Master Grandmaster.
+
+->
+SSL Certificate
+Offenen Docker

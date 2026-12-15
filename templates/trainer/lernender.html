@@ -1,0 +1,94 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<p><a href="{{ url_for('trainer_lernende') }}">← Alle Lernenden</a></p>
+<h1>{{ l.bild }} {{ l.name }}</h1>
+<div class="zwei-spalten">
+  <div class="karte">
+    <h2 style="margin-top:0">Stand</h2>
+    <p>Geschafft: <strong>{{ st.bestanden }} von {{ aufgaben | length }}</strong> Aufgaben · {{ st.sterne }} ★ · frei bis Stufe <strong>{{ st.frei }}</strong></p>
+    {% for s in range(1, 6) %}{% set i = st.stufen[s] %}{% if i.gesamt %}
+      <div class="koennen-zeile"><span class="name">Stufe {{ s }}</span><span class="leise klein">{{ i.bestanden }} / {{ i.gesamt }}</span>
+        <div class="balken"><span style="width:{{ (100 * i.bestanden / i.gesamt) | round }}%"></span></div></div>
+    {% endif %}{% endfor %}
+    <h3>Können nach Bereich</h3>
+    {% if not st.koennen %}<p class="leise">Noch keine Abgaben.</p>{% endif %}
+    {% for k in st.koennen %}
+      <div class="koennen-zeile"><span>{{ k.symbol }}</span><span class="name">{{ k.name }}</span>
+        <span class="leise klein">{{ k.ok }} / {{ k.gesamt }}</span>
+        <div class="balken"><span style="width:{{ k.prozent }}%"></span></div></div>
+    {% endfor %}
+  </div>
+  <div class="karte">
+    <h2 style="margin-top:0">Anmelde-Karte</h2>
+    <div class="code-karte">
+      <div style="font-size:2.4rem">{{ l.bild }}</div>
+      <strong>{{ l.name }}</strong>
+      <div class="bilder">{{ l.code | code_bilder }}</div>
+      {% if l.code %}<div class="klein">{% for x in l.code.split('-') %}{{ CODE_NAMEN[x | int] }}{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+    </div>
+    <p class="nicht-drucken"><button class="knopf klein hell" onclick="window.print()">🖨 Drucken</button></p>
+
+    <details class="nicht-drucken"><summary>Name und Bild ändern</summary>
+      <form method="post" action="{{ url_for('trainer_lernender_bearbeiten', lid=l.id) }}" class="zeilen">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="daten">
+        <label>Vorname</label><input type="text" name="name" value="{{ l.name }}" required maxlength="40">
+        <label>Bild</label>
+        <div class="auswahl-bilder">{% for b in AVATARE %}<label><input type="radio" name="bild" value="{{ b }}" {{ 'checked' if b == l.bild }}><span>{{ b }}</span></label>{% endfor %}</div>
+        <p><button class="knopf klein" type="submit">Speichern</button></p>
+      </form>
+    </details>
+    <details class="nicht-drucken"><summary>Bild-Code ändern</summary>
+      <form method="post" action="{{ url_for('trainer_lernender_bearbeiten', lid=l.id) }}" class="zeilen">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="code">
+        {% include "trainer/_code_auswahl.html" %}
+        <p><button class="knopf klein" type="submit">Neuen Code speichern</button></p>
+      </form>
+    </details>
+    <details class="nicht-drucken"><summary>Stufe von Hand freischalten</summary>
+      <form method="post" action="{{ url_for('trainer_lernender_bearbeiten', lid=l.id) }}" class="zeilen">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="stufe">
+        <p class="klein">Normal wird die nächste Stufe frei, wenn 3 Aufgaben der Stufe davor geschafft sind. Für Erfahrene kann man hier höher einsteigen.</p>
+        <select name="stufe">
+          <option value="0" {{ 'selected' if not l.stufe_manuell }}>automatisch</option>
+          {% for s in range(2, 6) %}<option value="{{ s }}" {{ 'selected' if l.stufe_manuell == s }}>bis Stufe {{ s }} frei</option>{% endfor %}
+        </select>
+        <button class="knopf klein" type="submit">Speichern</button>
+      </form>
+    </details>
+    <details class="nicht-drucken"><summary>Ausblenden oder löschen</summary>
+      <form method="post" action="{{ url_for('trainer_lernender_bearbeiten', lid=l.id) }}" class="zeilen">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="aktiv">
+        <input type="hidden" name="aktiv" value="{{ '0' if l.aktiv else '1' }}">
+        <p class="klein">Ausgeblendete Personen stehen nicht mehr auf der Anmeldeseite. Ihr Fortschritt bleibt erhalten.</p>
+        <button class="knopf klein hell" type="submit">{{ 'Ausblenden' if l.aktiv else 'Wieder einblenden' }}</button>
+      </form>
+      <form method="post" action="{{ url_for('trainer_lernender_bearbeiten', lid=l.id) }}" class="zeilen">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="loeschen">
+        <p class="klein">Löschen entfernt die Person mit allen Versuchen und abgegebenen Dateien – endgültig. Zum Bestätigen „löschen“ eintippen:</p>
+        <input type="text" name="bestaetigung" placeholder="löschen">
+        <button class="knopf klein rot" type="submit">Endgültig löschen</button>
+      </form>
+    </details>
+  </div>
+</div>
+
+<div class="karte">
+  <h2 style="margin-top:0">Alle Versuche</h2>
+  {% if not versuche %}<p class="leise">Noch keine Abgaben.</p>{% else %}
+  <table class="liste">
+    <tr><th>Zeitpunkt</th><th>Aufgabe</th><th>Ergebnis</th><th>Hilfe</th><th>Noch offen</th><th></th></tr>
+    {% for v in versuche %}
+    <tr>
+      <td>{{ v.zeit | datum }}</td>
+      <td>{{ namen.get(v.aufgabe_id, v.aufgabe_id) }}</td>
+      <td>{% if v.bestanden %}<span class="etikett gruen">✅ geschafft</span>{% else %}<span class="etikett orange">{{ v.punkte }} %</span>{% endif %}</td>
+      <td>{{ ['–', 'Vorschau', 'Wo in Word', 'Schritt für Schritt'][v.hilfe] }}</td>
+      <td class="klein">{% for p in v.erg.pruefpunkte if not p.ok %}• {{ p.beschreibung }}<br>{% endfor %}</td>
+      <td style="white-space:nowrap"><a href="{{ url_for('trainer_versuch', vid=v.id) }}">Ansehen</a>
+        {% if v.datei %} · <a href="{{ url_for('trainer_versuch_datei', vid=v.id) }}">Datei</a>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% set teile = (neuer_code or '0-0-0').split('-') %}
+<label>Bild-Code (3 Bilder in dieser Reihenfolge)</label>
+<div style="display:flex;gap:.8rem;flex-wrap:wrap;align-items:center">
+  {% for i in range(3) %}
+  <select name="c{{ i }}" style="font-size:1.6rem" aria-label="Bild {{ i + 1 }}">
+    {% for b in CODE_BILDER %}<option value="{{ loop.index0 }}" {{ 'selected' if loop.index0 == teile[i] | int }}>{{ b }} {{ CODE_NAMEN[loop.index0] }}</option>{% endfor %}
+  </select>
+  {% endfor %}
+</div>
+<p class="klein"><label style="display:inline;font-weight:normal"><input type="checkbox" name="ohne_code" value="1"> Ohne Bild-Code anmelden (nur wenn sich die Person keinen Code merken kann)</label></p>

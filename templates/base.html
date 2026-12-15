@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="csrf" content="{{ csrf_token() }}">
+<title>{% block titel %}Word-Werkstatt{% endblock %}</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%231d5ea8'/><text x='50' y='72' font-size='64' text-anchor='middle' fill='white' font-family='Arial' font-weight='bold'>W</text></svg>">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body {% block body_attr %}{% endblock %}>
+<header class="kopf">
+  <a class="marke" href="{{ url_for('anmeldung') }}"><span class="w">W</span> Word-Werkstatt</a>
+  <div class="rechts">
+    {% block kopf_rechts %}
+    {% if g.lernender %}
+      <span class="person"><span class="avatar">{{ g.lernender.bild }}</span> {{ g.lernender.name }}</span>
+      <a class="knopf hell klein" href="{{ url_for('abmelden') }}">Abmelden 👋</a>
+    {% endif %}
+    {% endblock %}
+  </div>
+</header>
+<main class="{% block main_klasse %}{% endblock %}">
+  {% with meldungen = get_flashed_messages() %}
+    {% for m in meldungen %}<div class="meldung">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block inhalt %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

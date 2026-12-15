@@ -1,0 +1,456 @@
+% =====================================================================
+%  Word-Werkstatt – Präsentation: Funktionen und Bedienung
+%  Übersetzen mit XeLaTeX (z. B. Overleaf: Menü → Compiler → XeLaTeX)
+%    xelatex wordwerkstatt-praesentation.tex   (zweimal, falls Seitenzahlen fehlen)
+%  Aussehen (Farben, Schriften, Symbole): aufbauwerk-stil.sty
+%  Bilder: Ordner bilder/      Schriften: Ordner schrift/
+%
+%  Aufbau jeder Folie:
+%    \begin{frame}{Titel}
+%      \begin{tikzpicture} ... Grafik ... \end{tikzpicture}
+%    \end{frame}
+%  Koordinaten in cm: x von -7 (links) bis 7 (rechts), y von -3 (unten) bis 2.5 (oben).
+% =====================================================================
+\documentclass[aspectratio=169, 11pt]{beamer}
+\usepackage{aufbauwerk-stil}
+\usepackage{graphicx}
+
+\title{Word-Werkstatt}
+\date{Dezember 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+% 1  Titel
+% ---------------------------------------------------------------------
+\begin{terrafolie}
+\begin{frame}[plain]
+  \vspace*{6mm}
+  {\titelschrift\fontsize{50}{48}\selectfont Word-\\[1mm]Werkstatt\par}
+  \vspace{5mm}
+  {\color{tinte}\rule{16mm}{1.3mm}}\par
+  \vspace{5mm}
+  {\Large\halbfett Funktionen und Bedienung\par}
+  \vspace{2mm}
+  {\small AufBauWerk · Dezember 2026}
+  \vspace*{4mm}
+\end{frame}
+\end{terrafolie}
+
+% ---------------------------------------------------------------------
+% 2  Was ist die Word-Werkstatt?
+% ---------------------------------------------------------------------
+\begin{frame}{Was ist die Word-Werkstatt?}
+\centering
+\begin{tikzpicture}
+  % Mitte
+  \node[dunkelkasten, minimum width=4cm, minimum height=1.5cm, font=\titelschrift\large]
+       (ww) at (0,0.7) {Word-Werkstatt};
+  % Lernende
+  \pic[scale=0.9] at (-5.4,0.9) {person};
+  \node[font=\halbfett] at (-5.4,-0.1) {Trainees};
+  \draw[pfeil] (-4.5,0.7) -- node[above, font=\small] {} 
+  (ww.west);
+  % Trainer
+  \pic[scale=0.9] at (5.4,0.9) {person=terra};
+  \node[font=\halbfett] at (5.4,-0.1) {Coach};
+  \draw[pfeil] (4.5,0.7) -- node[above, font=\small] {} 
+  (ww.east);
+  % Word-Datei
+  \pic[scale=0.7] at (0,-1.6) {dokument=terra};
+  \node[font=\small, anchor=west] at (0.5,-1.6) {Word-Datei};
+  \draw[doppelpfeil] (ww.south) -- (0,-1.05);
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 3  Aufbau im Netzwerk
+% ---------------------------------------------------------------------
+
+\begin{frame}{Aufbau im Netzwerk}
+\centering
+\begin{tikzpicture}
+  % Server
+  \pic[scale=1.25] at (-5.6,0.0) {server=terra};
+  \node[font=\halbfett] at (-5.6,-0.45) {Server-PC};
+  \node[klein] at (-5.6,-0.95) {};
+  \node[dunkelkasten, font=\scriptsize\ttfamily] at (-5.6,-1.9) {http://IP-Adresse:8080};
+  % Netzwerk-Knoten
+  \node[circle, fill=tinte, minimum size=4mm] (netz) at (-2.6,0.55) {};
+  \node[klein, anchor=north east] at (-2.75,0.4) {Netzwerk};
+  \draw[line width=0.75mm] (-4.6,0.55) -- (netz);
+  % Schüler-PCs
+  \node[hellkasten, minimum width=7.6cm, minimum height=2.3cm] (sp) at (2.9,1.15) {};
+  \foreach \x in {2.6,4.2,5.8} {\pic[scale=0.75] at (\x,1.3) {bildschirm};}
+  \node[font=\halbfett, anchor=west] at (-0.75,1.55) {Schüler-PCs};
+  \node[klein, anchor=west, align=left] at (-0.75,0.75) {};
+  % Trainer-PC
+  \node[hellkasten, minimum width=7.6cm, minimum height=1.6cm] (tp) at (2.9,-1.45) {};
+  \pic[scale=0.85] at (0.4,-1.6) {bildschirm=terra};
+  \node[anchor=west, font=\halbfett] at (1.4,-1.5) {Coach-PC};
+  \node[anchor=west, klein, align=left] at (1.4,-1.75) {};
+  % Leitungen
+  \draw[doppelpfeil] (netz) |- (sp.west);
+  \draw[doppelpfeil] (netz) |- (tp.west);
+  \node[klein] at (2.9,-2.75) {};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 4  Ablauf für Lernende
+% ---------------------------------------------------------------------
+\begin{frame}{So arbeiten die Lernenden}
+\centering
+\begin{tikzpicture}
+  \tikzset{schritt/.style={circle, fill=karte, minimum size=17mm, inner sep=0pt}}
+  % Kreise mit Symbol
+  \node[schritt] (s1) at (-6.0,0.3) {}; \pic[scale=0.55] at (-6.0,0.25) {person};
+  \node[schritt] (s2) at (-3.6,0.3) {}; \pic[scale=0.6]  at (-3.6,0.3)  {dokument=terra};
+  \node[schritt] (s3) at (-1.2,0.3) {}; \pic[scale=0.55] at (-1.2,0.2)  {bildschirm};
+  \node[schritt, font=\titelschrift\small] (s4) at (1.2,0.3) {Strg+S};
+  \node[schritt] (s5) at (3.6,0.3) {};
+     \draw[pfeil] (3.6,-0.25) -- (3.6,0.65); \fill[tinte] (3.2,-0.4) rectangle (4.0,-0.3);
+  \node[schritt] (s6) at (6.0,0.3) {}; \pic[scale=1.2] at (6.0,0.3) {haken};
+  % Pfeile
+  \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6} {\draw[pfeil] (\a) -- (\b);}
+  % Nummern
+  \foreach \n/\x in {1/-6.0, 2/-3.6, 3/-1.2, 4/1.2, 5/3.6, 6/6.0} {\node[nummer] at (\x-0.65,0.95) {\n};}
+  % Beschriftung
+  \node[align=center, font=\small\halbfett] at (-6.0,-0.95) {Anmelden};
+  \node[align=center, font=\small\halbfett] at (-3.6,-0.95) {Aufgabe\\öffnen};
+  \node[align=center, font=\small\halbfett] at (-1.2,-0.95) {In Word\\bearbeiten};
+  \node[align=center, font=\small\halbfett] at (1.2,-0.95)  {Speichern};
+  \node[align=center, font=\small\halbfett] at (3.6,-0.95)  {Datei\\abgeben};
+  \node[align=center, font=\small\halbfett] at (6.0,-0.95)  {Ergebnis\\ansehen};
+  % Schleife "verbessern"
+  \draw[pfeil, draw=terra, rounded corners=3mm] (6.0,1.15) -- (6.0,1.75) -- (-1.2,1.75) -- (-1.2,1.15);
+  \node[font=\small] at (2.4,2.1) {verbessern und nochmal abgeben};
+  \node[klein] at (0,-2.2) {};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 5  Anmelden
+% ---------------------------------------------------------------------
+\begin{frame}{Anmelden}
+\begin{columns}[c]
+  \begin{column}{0.47\textwidth}\centering
+    \bildschirmfoto{5.9cm}{bilder/anmeldung.png}
+  \end{column}
+  \begin{column}{0.5\textwidth}
+  \begin{tikzpicture}
+    \node[nummer] at (0,1.6) {1}; \node[anchor=west, font=\halbfett] at (0.6,1.6) {Namen antippen};
+    \node[nummer] at (0,0.5) {2}; \node[anchor=west, font=\halbfett] at (0.6,0.5) {3 Bilder der Reihe nach};
+    \node[nummer] at (0,-0.6) {3}; \node[anchor=west, font=\halbfett] at (0.6,-0.6) {Am Ende abmelden};
+    \node[anchor=west, klein, align=left] at (0.6,-1.05) {sonst automatisch nach 45 Minuten};
+  \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 6  Die Aufgabenseite
+% ---------------------------------------------------------------------
+\begin{frame}{Die Aufgabenseite}
+\begin{columns}[c]
+  \begin{column}{0.4\textwidth}\centering
+    \bildschirmfoto{4.7cm}{bilder/aufgabenseite.png}
+  \end{column}
+  \begin{column}{0.57\textwidth}
+  \begin{tikzpicture}
+    \node[nummer] at (0,2.0) {1};  \node[anchor=west, font=\halbfett] at (0.6,2.0) {Aufgabe in Word öffnen};
+    \node[nummer] at (0,0.95) {2}; \node[anchor=west, font=\halbfett] at (0.6,0.95) {Liste: Das musst du machen};
+    \pic[scale=0.45] at (6.4,0.95) {lautsprecher};
+    \node[nummer] at (0,-0.1) {3}; \node[anchor=west, font=\halbfett] at (0.6,-0.1) {In Word speichern};
+    \node[nummer] at (0,-1.15) {4}; \node[anchor=west, font=\halbfett] at (0.6,-1.15) {Datei hineinziehen};
+    \node[hellkasten, anchor=west] at (-0.35,-2.3) {Darunter: Hilfe-Knöpfe};
+    \node[klein, anchor=west] at (4.35,-2.3) {};
+  \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 7  Wie geprüft wird
+% ---------------------------------------------------------------------
+\begin{frame}{Wie die Word-Werkstatt prüft}
+\centering
+\begin{tikzpicture}
+  % Zeile 1: beim Anlegen
+  \node[klein, anchor=west] at (-6.9,2.2) {einmal beim Anlegen einer Übung};
+  \pic[scale=0.75] at (-6.3,1.05) {dokument};       \node[font=\scriptsize] at (-6.3,0.35) {Aufgabe.docx};
+  \pic[scale=0.75] at (-4.4,1.05) {dokument=terra}; \node[font=\scriptsize] at (-4.4,0.35) {Lösung.docx};
+  \node[kasten, minimum width=2.6cm, minimum height=1.1cm, font=\halbfett] (vg) at (-1.3,1.05) {Vergleichen};
+  \node[hellkasten, minimum width=3.1cm, minimum height=1.6cm, align=left, anchor=west] (pl) at (1.2,1.05)
+       {\halbfett Prüfliste\\[0.5mm]\scriptsize was sich geändert hat:\\ \scriptsize Schrift, Absatz, Text, Seite …};
+  \draw[pfeil] (-3.75,1.05) -- (vg);
+  \draw[pfeil] (vg) -- (pl);
+  % Zeile 2: bei jeder Abgabe
+  \node[klein, anchor=west] at (-6.9,-0.45) {bei jeder Abgabe};
+  \pic[scale=0.75] at (-6.3,-1.6) {dokument=leise}; \node[font=\scriptsize] at (-6.3,-2.3) {Abgabe.docx};
+  \node[dunkelkasten, minimum width=3.1cm, minimum height=1.1cm, font=\halbfett] (pr) at (2.75,-1.6) {Prüfen};
+  \node[kasten, minimum width=2.2cm, minimum height=1.1cm, anchor=west] (er) at (4.8,-1.6) {};
+  \node[anchor=west, font=\small\halbfett] at (4.95,-1.6) {Ergebnis};
+  \draw[pfeil] (-5.6,-1.6) -- (pr);
+  \draw[pfeil] (pl.south -| pr) -- (pr);
+  \draw[pfeil] (pr) -- (er);
+  \node[klein] at (0,-2.75) {};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 8  Rückmeldung
+% ---------------------------------------------------------------------
+\begin{frame}{Die Rückmeldung}
+\begin{columns}[c]
+  \begin{column}{0.45\textwidth}\centering
+    \bildschirmfoto{5.5cm}{bilder/ergebnis.png}
+  \end{column}
+  \begin{column}{0.52\textwidth}
+  \begin{tikzpicture}
+    \pic[scale=0.8] at (0,1.9) {haken};
+    \node[anchor=west, font=\small\halbfett] at (0.6,1.9) {Jeder Punkt: richtig oder offen};
+    \node[minimum size=5mm, fill=terrahell, draw=terra, line width=0.5mm] at (0,0.8) {};
+    \node[anchor=west, font=\small\halbfett] at (0.6,0.8) {Falsche Stellen in der Datei markiert};
+  \end{tikzpicture}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 9  Hilfe in drei Stufen
+% ---------------------------------------------------------------------
+\begin{frame}{Hilfe in drei Stufen}
+\centering
+\begin{tikzpicture}
+  \tikzset{stufe/.style={rounded corners=2mm, anchor=south west}}
+  \fill[terrahell, rounded corners=2mm]   (-6.6,-2.6) rectangle (-2.4,-0.6);
+  \fill[terramittel, rounded corners=2mm] (-2.1,-2.6) rectangle (2.1,0.5);
+  \fill[terra, rounded corners=2mm]       (2.4,-2.6) rectangle (6.6,1.6);
+  \node[nummerdunkel] at (-6.05,-1.05) {1};
+  \node[nummerdunkel] at (-1.55,0.05) {2};
+  \node[nummerdunkel] at (2.95,1.15) {3};
+  \node[anchor=north west, font=\halbfett, align=left] at (-6.5,-1.45) {So soll es aussehen};
+  \node[anchor=north west, klein, align=left, text=tinte] at (-6.5,-1.95) {Vorschau der Lösung};
+  \node[anchor=north west, font=\halbfett, align=left] at (-2.0,-0.35) {Wo finde ich das?};
+  \node[anchor=north west, klein, align=left, text=tinte] at (-2.0,-0.85) {Weg in Word,\\z.\,B. Start → Schriftart};
+  \node[anchor=north west, font=\halbfett, align=left] at (2.5,0.75) {Schritt für Schritt};
+  \node[anchor=north west, klein, align=left, text=tinte] at (2.5,0.25) {genaue Anleitung\\mit Tastenkürzel};
+  \node[klein] at (0,2.2) {};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 10  Stufen und Sterne
+% ---------------------------------------------------------------------
+\begin{frame}{Stufen und Sterne}
+\centering
+\begin{tikzpicture}
+  % Treppe
+  \foreach \i/\h/\f in {1/1.0/terrahell, 2/1.7/terrahell, 3/2.4/terramittel, 4/3.1/terramittel, 5/3.8/terra} {
+    \fill[\f, rounded corners=1.5mm] ({-7.0+(\i-1)*1.15},-2.4) rectangle ({-6.0+(\i-1)*1.15},{-2.4+\h});
+    \node[font=\titelschrift\small] at ({-6.5+(\i-1)*1.15},{-2.4+\h-0.35}) {\i};
+  }
+  \pic[scale=0.55] at (-3.05,-1.6) {schloss};
+  \pic[scale=0.55] at (-1.9,-1.6) {schloss};
+  \node[klein, anchor=west] at (-7.0,-2.75) {Stufe 1 bis 5};
+  % Sterne
+  \node[font=\halbfett, anchor=west] at (0.0,1.9) {Sterne für jede Übung};
+  \foreach \k in {0,1,2} {\pic at (0.35+\k*0.6,1.0) {stern};}
+  \node[anchor=west, font=\footnotesize] at (2.1,1.0) {erster Versuch, ohne Hilfe};
+  \foreach \k in {0,1} {\pic at (0.35+\k*0.6,0.0) {stern};}
+  \node[anchor=west, font=\footnotesize] at (2.1,0.0) {ohne Hilfe oder erster Versuch};
+  \pic at (0.35,-1.0) {stern};
+  \node[anchor=west, font=\footnotesize] at (2.1,-1.0) {geschafft};
+  \node[klein, anchor=west, align=left] at (0.0,-2.2) {};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 11  Trainerbereich
+% ---------------------------------------------------------------------
+\begin{frame}{Der Trainerbereich}
+\begin{columns}[c]
+  \begin{column}{0.5\textwidth}
+  \begin{tikzpicture}
+    \tikzset{kachel/.style={kasten, minimum width=3.2cm, minimum height=2.2cm, align=center}}
+    \node[kachel] at (0,1.25)   {\halbfett Fortschritt};
+    \node[kachel] at (3.45,1.25) {\halbfett Lernende};
+    \node[kachel] at (0,-1.2)   {\halbfett Übungen};
+    \node[kachel] at (3.45,-1.2) {\halbfett Export};
+    \fill[terra] (-1.6,2.25) rectangle (1.6,2.35);
+    \fill[terra] (1.85,2.25) rectangle (5.05,2.35);
+    \fill[terra] (-1.6,-0.2) rectangle (1.6,-0.1);
+    \fill[terra] (1.85,-0.2) rectangle (5.05,-0.1);
+  \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.47\textwidth}\centering
+    \bildschirmfoto{6.3cm}{bilder/trainer_uebersicht.png}\\[1mm]
+    {\scriptsize\color{leise} Fortschritts-Tabelle}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 12  Eigene Übung anlegen
+% ---------------------------------------------------------------------
+\begin{frame}{Eigene Übung anlegen}
+\centering
+\begin{tikzpicture}
+  \tikzset{feld/.style={kasten, minimum width=2.9cm, minimum height=2.6cm}}
+  \node[feld] (a) at (-5.25,0.6) {}; \pic[scale=0.75] at (-5.25,0.95) {dokument};
+  \node[font=\small\halbfett] at (-5.25,-0.15) {Aufgabe.docx};
+  \node[feld] (b) at (-1.75,0.6) {}; \pic[scale=0.75] at (-1.75,0.95) {dokument=terra};
+  \node[font=\small\halbfett] at (-1.75,-0.15) {Lösung.docx};
+  \node[feld] (c) at (1.75,0.6) {};
+     \draw[pfeil] (1.75,0.35) -- (1.75,1.5); \fill[tinte] (1.3,0.18) rectangle (2.2,0.3);
+  \node[font=\small\halbfett] at (1.75,-0.15) {Hochladen};
+  \node[feld] (d) at (5.25,0.6) {}; \pic at (5.25,0.95) {haken};
+  \node[font=\small\halbfett, align=center] at (5.25,-0.15) {Prüfen};
+  \foreach \a/\b in {a/b, b/c, c/d} {\draw[pfeil] (\a) -- (\b);}
+  \foreach \n/\x in {1/-5.25, 2/-1.75, 3/1.75, 4/5.25} {\node[nummer] at (\x-1.2,1.65) {\n};}
+  \node[klein] at (-5.25,-1.05) {};
+  \node[klein] at (-1.75,-1.05) {“};
+  \node[klein] at (1.75,-1.05) {};
+  \node[klein] at (5.25,-1.05) {};
+  \node[dunkelkasten, font=\small] at (0,-2.35) {Lösung immer aus der Aufgabe-Datei machen – nie neu tippen};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 13  Wo liegen die Daten?
+% ---------------------------------------------------------------------
+\begin{frame}{Wo liegen die Daten?}
+\centering
+\begin{tikzpicture}
+  \tikzset{zeile/.style={anchor=west, font=\small\halbfett}, info/.style={anchor=west, font=\scriptsize, text=leise}}
+  % Hauptordner
+  \pic[scale=0.55] at (-6.5,2.05) {ordner=tinte};
+  \node[zeile] at (-6.05,2.05) {WordWerkstatt\textbackslash};
+  \draw[line width=0.4mm, leise] (-6.2,1.75) -- (-6.2,-2.45);
+  % Programm
+  \draw[line width=0.4mm, leise] (-6.2,1.15) -- (-5.6,1.15);
+  \pic[scale=0.45] at (-5.25,1.15) {ordner=leise};
+  \node[zeile] at (-4.85,1.15) {Programm};
+  \node[info] at (-3.0,1.15) {Programmdateien – bei Updates austauschen};
+  % daten
+  \draw[line width=0.4mm, leise] (-6.2,0.25) -- (-5.6,0.25);
+  \pic[scale=0.55] at (-5.25,0.25) {ordner=terra};
+  \node[zeile] at (-4.85,0.25) {daten\textbackslash};
+  \draw[line width=0.4mm, terra] (-5.0,-0.05) -- (-5.0,-2.45);
+  \foreach \y/\name/\text in {-0.55/lernstand.db/Lernende · Versuche · Einstellungen,
+                              -1.2/abgaben\textbackslash/jede abgegebene Word-Datei,
+                              -1.85/aufgaben\textbackslash/eigene Übungen,
+                              -2.45/papierkorb\textbackslash/gelöschte Übungen} {
+    \draw[line width=0.4mm, terra] (-5.0,\y) -- (-4.5,\y);
+    \node[zeile] at (-4.4,\y) {\name};
+    \node[info] at (-1.85,\y) {\text};
+  }
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 14  Starten unter Windows
+% ---------------------------------------------------------------------
+\begin{frame}{Starten unter Windows}
+\centering
+\begin{tikzpicture}
+  % start.bat
+  \node[kasten, minimum width=2.6cm, minimum height=2.4cm] (bat) at (-5.6,0.7) {};
+  \pic[scale=0.7] at (-5.6,1.0) {dokument};
+  \node[font=\small\halbfett] at (-5.6,0.1) {start.bat};
+  \node[klein] at (-5.6,-0.95) {};
+  % Fenster
+  \node (fenster) at (-0.4,0.7) {\includegraphics[width=5.6cm]{bilder/startfenster.png}};
+  \node[klein] at (-0.4,-0.95) {Fenster offen lassen};
+  % Schüler-PCs
+  \pic[scale=0.8] at (4.7,0.95) {bildschirm};
+  \pic[scale=0.8] at (6.2,0.95) {bildschirm};
+  \node[klein] at (5.45,-0.95) {Adresse im Browser\\als Favorit speichern};
+  \draw[pfeil] (bat) -- (fenster.west);
+  \draw[pfeil] (fenster.east) -- (3.9,0.7);
+  % erster Start
+  \node[hellkasten, align=left, font=\scriptsize, text width=12.6cm] at (0,-2.3)
+     {\halbfett Beim ersten Mal:\enspace\normalfont Python installieren\enspace·\enspace richtet sich selbst ein (Internet nötig)\\
+      Firewall: „Private Netzwerke“ erlauben\enspace·\enspace Coach-Passwort unter /trainer festlegen};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 15  Starten mit Docker
+% ---------------------------------------------------------------------
+\begin{frame}{Alternativ: Starten mit Docker}
+\centering
+\begin{tikzpicture}
+  % Linux-Server
+  \node[randkasten, minimum width=7.8cm, minimum height=4.0cm] (srv) at (-2.8,0.25) {};
+  \node[font=\halbfett, anchor=north west] at (-6.55,2.1) {Linux-Server};
+  % Container
+  \node[terrakasten, minimum width=3.7cm, minimum height=1.9cm, align=center] (ct) at (-4.3,0.55)
+       {\halbfett Docker-Container\\[1mm]\scriptsize Word-Werkstatt + Python,\\\scriptsize fertig eingerichtet};
+  % daten-Ordner
+  \pic[scale=0.7] at (-0.45,0.6) {ordner=tinte};
+  \node[font=\small\halbfett] at (-0.45,-0.15) {daten\textbackslash};
+  \node[klein] at (-0.45,-0.8) {bleibt bei Updates\\erhalten};
+  \draw[doppelpfeil] (ct.east) -- (-1.3,0.55);
+  % Befehl
+  \node[dunkelkasten, font=\scriptsize\ttfamily] at (-4.3,-1.05) {docker compose up -d};
+  % Netz
+  \draw[pfeil] (srv.east) -- node[above, font=\scriptsize] {Port 8080} (3.1,0.25);
+  \pic[scale=0.75] at (4.0,0.45) {bildschirm};
+  \pic[scale=0.75] at (5.5,0.45) {bildschirm};
+  \node[klein] at (4.75,-0.35) {Schüler-PCs};
+  % Erklärung
+  \node[hellkasten, align=left, font=\scriptsize, text width=12.6cm] at (0,-2.55)
+       {\halbfett Docker\normalfont\ = eine fertige Box mit dem Programm und allem, was es braucht.\\
+        Läuft auf jedem Server gleich und startet nach einem Neustart von selbst.};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 16  Sicherheit und Datenschutz
+% ---------------------------------------------------------------------
+\begin{frame}{Sicherheit und Datenschutz}
+\centering
+\begin{tikzpicture}[scale=0.95, transform shape]
+  % internes Netz
+  \draw[tinte, line width=0.5mm, dashed, rounded corners=3mm] (-6.9,-2.4) rectangle (-0.6,2.1);
+  \node[font=\halbfett, anchor=north west] at (-6.7,1.95) {Internes Netz im AufBauWerk};
+  \pic[scale=0.95] at (-5.3,-0.6) {server=terra};
+  \pic[scale=0.7] at (-3.2,0.4) {bildschirm};
+  \pic[scale=0.7] at (-1.7,0.4) {bildschirm};
+  \pic[scale=0.7] at (-2.45,-1.45) {bildschirm=terra};
+  % Internet
+  \draw[line width=0.75mm, leise] (-0.6,-0.1) -- (0.9,-0.1);
+  \draw[line width=1mm, terra] (-0.05,-0.45) -- (0.45,0.25);
+  \draw[line width=1mm, terra] (-0.05,0.25) -- (0.45,-0.45);
+  \pic[scale=0.85] at (1.65,0.0) {wolke};
+  \node[klein] at (1.65,-0.8) {Internet};
+  % Punkte
+  \tikzset{punkt/.style={kasten, anchor=west, font=\footnotesize, minimum width=3.7cm, align=left}}
+  \node[punkt] at (3.0,1.55)  {nur Vornamen};
+  \node[punkt] at (3.0,0.6)   {Daten bleiben im Haus};
+  \node[punkt] at (3.0,-0.35) {Trainerbereich mit Passwort};
+  \node[punkt] at (3.0,-1.5)  {Bild-Code schützt\\vor Verwechslung};
+\end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% 17  Mehr dazu
+% ---------------------------------------------------------------------
+\begin{frame}{Mehr dazu}
+\centering
+\begin{tikzpicture}
+  \node[kasten, minimum width=5.6cm, minimum height=3.2cm] at (-3.4,0.4) {};
+  \pic[scale=0.85] at (-3.4,1.2) {dokument=terra};
+  \node[font=\halbfett] at (-3.4,0.05) {Anleitung};
+  \node[klein] at (-3.4,-0.6) {Bedienung mit Bildern\\für Coach und Trainees};
+  \node[kasten, minimum width=5.6cm, minimum height=3.2cm] at (3.4,0.4) {};
+  \pic[scale=0.85] at (3.4,1.2) {dokument};
+  \node[font=\halbfett] at (3.4,0.05) {README.md};
+  \node[klein] at (3.4,-0.6) {Installation, Sicherung,\\Wartung und Erweiterung};
+  \node[font=\titelschrift\Large] at (0,-2.3) {};
+\end{tikzpicture}
+\end{frame}
+
+\end{document}

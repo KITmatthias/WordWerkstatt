@@ -1,0 +1,41 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<p><a href="{{ url_for('trainer_aufgaben') }}">← Alle Aufgaben</a></p>
+<h1>Neue Aufgabe</h1>
+<div class="zwei-spalten">
+<div class="karte">
+  <form method="post" enctype="multipart/form-data" class="zeilen">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label for="titel">Titel (sehen die Lernenden)</label>
+    <input type="text" id="titel" name="titel" class="breit" required maxlength="80" placeholder="z. B. Einen Brief gestalten">
+    <label for="aufgabe">1. Aufgabe.docx – damit fangen die Lernenden an</label>
+    <input type="file" id="aufgabe" name="aufgabe" accept=".docx" required>
+    <label for="loesung">2. Lösung.docx – so soll es am Ende aussehen</label>
+    <input type="file" id="loesung" name="loesung" accept=".docx" required>
+    <label for="anleitung">Kurze Einleitung (optional, einfache Sprache)</label>
+    <textarea id="anleitung" name="anleitung" placeholder="z. B. In diesem Brief fehlen noch ein paar Formatierungen."></textarea>
+    <label for="stufe">Stufe</label>
+    <select id="stufe" name="stufe">
+      <option value="0">automatisch schätzen</option>
+      {% for s in range(1, 6) %}<option value="{{ s }}">Stufe {{ s }}</option>{% endfor %}
+    </select>
+    <p><button class="knopf" type="submit">Hochladen</button></p>
+  </form>
+</div>
+<div class="karte klein">
+  <h2 style="margin-top:0">So geht's</h2>
+  <ol>
+    <li>Text in Word schreiben und als <strong>Aufgabe.docx</strong> speichern.</li>
+    <li>Genau diese Datei in Word so bearbeiten, wie es richtig wäre (z. B. Überschrift fett, Liste machen) und mit <strong>Speichern unter</strong> als <strong>Lösung.docx</strong> speichern.</li>
+    <li>Beide Dateien hier hochladen.</li>
+  </ol>
+  <p><strong>Tipps</strong></p>
+  <ul>
+    <li>Die Lösung immer aus der Aufgaben-Datei machen, nicht neu tippen – sonst gibt es Unterschiede, die keiner sieht.</li>
+    <li>Pro Aufgabe nur wenige Dinge ändern. Lieber mehrere kleine Aufgaben.</li>
+    <li>Nach dem Hochladen die Liste „Das ist zu tun“ kontrollieren. Einzelne Punkte kann man abschalten.</li>
+    <li>Alternativ: einen Ordner mit Aufgabe.docx und Loesung.docx direkt in den Datenordner <code>aufgaben</code> kopieren.</li>
+  </ul>
+</div>
+</div>
+{% endblock %}

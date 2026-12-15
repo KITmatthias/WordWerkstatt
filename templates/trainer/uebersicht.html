@@ -1,0 +1,38 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+  <h1 style="margin:0">Fortschritt</h1>
+  <a class="knopf klein hell" href="{{ url_for('trainer_export') }}">⬇ Alle Versuche als Excel-Liste (CSV)</a>
+</div>
+<p class="leise klein">✅ geschafft (★ = Sterne) · Zahl = bestes Ergebnis in % · leer = noch nicht versucht · 🔒 Stufe noch nicht frei.
+  Ein Klick auf einen Namen zeigt alle Versuche.</p>
+{% if not zeilen %}
+  <div class="karte">Noch keine Lernenden. <a href="{{ url_for('trainer_lernende') }}">Jetzt anlegen</a>.</div>
+{% else %}
+<div class="matrix-rahmen karte" style="padding:0">
+<table class="liste matrix">
+  <thead><tr>
+    <th class="name">Name</th><th>Stufe frei</th><th>Geschafft</th>
+    {% for a in aufgaben %}<th class="dreh-kopf" title="{{ a.titel }}">S{{ a.stufe }} · {{ a.titel }}</th>{% endfor %}
+  </tr></thead>
+  <tbody>
+  {% for l, st in zeilen %}
+  <tr>
+    <td class="name"><a href="{{ url_for('trainer_lernender', lid=l.id) }}">{{ l.bild }} {{ l.name }}</a></td>
+    <td>{{ st.frei }}{% if l.stufe_manuell %}*{% endif %}</td>
+    <td>{{ st.bestanden }} / {{ aufgaben | length }}</td>
+    {% for a in aufgaben %}
+      {% set x = st.aufgaben[a.id] %}
+      {% if x.bestanden %}<td class="zelle-ok" title="{{ x.versuche }} Versuch(e), Hilfe-Stufe {{ x.hilfe }}">✅{{ '★' * x.sterne }}</td>
+      {% elif x.versuche %}<td class="zelle-teil" title="{{ x.versuche }} Versuch(e), Hilfe-Stufe {{ x.hilfe }}">{{ x.beste }}%</td>
+      {% elif a.stufe > st.frei %}<td class="zelle-leer">🔒</td>
+      {% else %}<td class="zelle-leer">·</td>{% endif %}
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="leise klein">* Stufe vom Trainer freigeschaltet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+  "id": "std-17-hoch-tief",
+  "titel": "Hoch- und tiefgestellt",
+  "stufe": 3,
+  "anleitung": "Manche Zeichen stehen höher oder tiefer als die anderen, zum Beispiel bei m² oder H₂O.",
+  "reihenfolge": 17,
+  "standard": true
+}

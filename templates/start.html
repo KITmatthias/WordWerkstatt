@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% macro sterne(n) -%}
+<span class="sterne" aria-label="{{ n }} von 3 Sternen">{% for i in range(3) %}{% if i < n %}★{% else %}<span class="aus">★</span>{% endif %}{% endfor %}</span>
+{%- endmacro %}
+{% block inhalt %}
+<h1>Hallo {{ g.lernender.name }}! {{ g.lernender.bild }}</h1>
+
+{% if st.empfehlung %}
+<div class="karte weiter-karte">
+  <div style="font-size:3rem">🚀</div>
+  <div class="text">
+    <div class="leise">Deine nächste Aufgabe:</div>
+    <div style="font-size:1.4rem;font-weight:700">{{ st.empfehlung.titel }}</div>
+  </div>
+  <a class="knopf gross gruen" href="{{ url_for('aufgabe', aid=st.empfehlung.id) }}">Los geht's ▶</a>
+</div>
+{% else %}
+<div class="meldung gut">🏆 Wow! Du hast alle Aufgaben geschafft, die gerade frei sind.</div>
+{% endif %}
+
+<p>Du hast schon <strong>{{ st.bestanden }}</strong> Aufgaben geschafft und <strong>{{ st.sterne }} ★</strong> gesammelt.</p>
+
+{% for s in range(1, 6) %}
+  {% set liste = nach_stufe[s] %}
+  {% if liste %}
+  {% set info = st.stufen[s] %}
+  <section class="stufe">
+    <div class="stufe-kopf">
+      <h2>{% if s > st.frei %}🔒 {% endif %}Stufe {{ s }}</h2>
+      <div class="balken" title="{{ info.bestanden }} von {{ info.gesamt }} geschafft"><span style="width:{{ (100 * info.bestanden / info.gesamt) | round }}%"></span></div>
+      <span class="leise">{{ info.bestanden }} von {{ info.gesamt }} geschafft</span>
+    </div>
+    {% if s > st.frei %}
+      <p class="leise">Diese Stufe wird frei, wenn du in Stufe {{ s - 1 }} genug Aufgaben geschafft hast.</p>
+    {% endif %}
+    <div class="aufgaben-liste">
+      {% for a in liste %}
+        {% set x = st.aufgaben[a.id] %}
+        {% if s > st.frei %}
+        <div class="aufgabe-karte gesperrt"><span class="status">🔒</span><span class="titel">{{ a.titel }}</span></div>
+        {% else %}
+        <a class="aufgabe-karte {% if x.bestanden %}fertig{% endif %}" href="{{ url_for('aufgabe', aid=a.id) }}">
+          <span class="status">{% if x.bestanden %}✅{% elif x.versuche %}🔸{% else %}📝{% endif %}</span>
+          <span>
+            <span class="titel">{{ a.titel }}</span><br>
+            {% if x.bestanden %}{{ sterne(x.sterne) }}
+            {% elif x.versuche %}<span class="leise klein">angefangen · bisher {{ x.beste }} %</span>
+            {% else %}<span class="leise klein">neu</span>{% endif %}
+          </span>
+        </a>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+{% endfor %}
+
+{% if st.koennen %}
+<h2>Das kannst du schon</h2>
+<div class="karte koennen">
+  {% for k in st.koennen %}
+  <div class="koennen-zeile">
+    <span style="font-size:1.4rem">{{ k.symbol }}</span>
+    <span class="name">{{ k.name }}</span>
+    <div class="balken"><span style="width:{{ k.prozent }}%"></span></div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

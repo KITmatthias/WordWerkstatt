@@ -1,0 +1,182 @@
+% =====================================================================
+%  aufbauwerk-stil.sty
+%  Aussehen der Präsentation: Farben, Schriften, Folienvorlage und
+%  wiederverwendbare Grafik-Bausteine (TikZ).
+%  Inhalte stehen in wordwerkstatt-praesentation.tex – hier nur das Aussehen.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{aufbauwerk-stil}[2026/12/14 Stil im Look des AufBauWerks]
+
+% ---------------------------------------------------------------------
+%  Farben (aus der Webseite des AufBauWerks)
+% ---------------------------------------------------------------------
+\RequirePackage{xcolor}
+\definecolor{terra}{HTML}{DB7559}     % Hauptfarbe (Terrakotta-Orange)
+\definecolor{terrahell}{HTML}{F4D9CE}  % helle Fläche
+\definecolor{terramittel}{HTML}{E9A68E}
+\definecolor{tinte}{HTML}{17120F}     % Schrift, fast schwarz
+\definecolor{creme}{HTML}{FBF6F2}     % Hintergrund
+\definecolor{karte}{HTML}{FFFDFB}     % Kästen
+\definecolor{leise}{HTML}{6B5B52}     % Nebentext
+\definecolor{gut}{HTML}{2B7A34}       % Häkchen
+
+% ---------------------------------------------------------------------
+%  Schriften (liegen im Ordner schrift/, Übersetzen mit XeLaTeX)
+% ---------------------------------------------------------------------
+\RequirePackage{fontspec}
+\setsansfont{Inter}[
+  Path = ./schrift/,
+  Extension = .otf,
+  UprightFont = *-Regular,
+  BoldFont = *-Bold,
+  FontFace = {sb}{n}{*-SemiBold}]
+\newfontfamily\titelschrift{ArchivoBlack-Regular}[Path = ./schrift/, Extension = .ttf]
+\newcommand{\halbfett}{\fontseries{sb}\selectfont}
+\renewcommand{\familydefault}{\sfdefault}
+
+% ---------------------------------------------------------------------
+%  Folienvorlage
+% ---------------------------------------------------------------------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{background canvas}{bg=creme}
+\setbeamercolor{normal text}{fg=tinte}
+\setbeamercolor{frametitle}{fg=tinte}
+\setbeamercolor{structure}{fg=terra}
+\setbeamerfont{frametitle}{size=\LARGE}
+\setbeamersize{text margin left=9mm, text margin right=9mm}
+
+% Folientitel: fette Überschrift mit kurzem schwarzem Strich darunter
+\setbeamertemplate{frametitle}{%
+  \vspace*{5mm}%
+  {\titelschrift\usebeamerfont{frametitle}\insertframetitle\par}%
+  \vspace{2.2mm}%
+  {\color{tinte}\rule{14mm}{1mm}}\par
+  \vspace{1mm}%
+}
+
+% Fußzeile: Name links, Seitenzahl rechts
+\setbeamertemplate{footline}{%
+  \hspace*{9mm}{\color{leise}\tiny Word-Werkstatt}%
+  \hfill{\color{leise}\tiny\insertframenumber}\hspace*{9mm}\vspace*{3.5mm}}
+
+% Aufzählungen: kleine terrakotta Quadrate
+\setbeamertemplate{itemize item}{\color{terra}\rule[0.3ex]{1.1ex}{1.1ex}}
+\setbeamertemplate{itemize subitem}{\color{terra}\rule[0.4ex]{0.8ex}{0.8ex}}
+
+% Folie mit terrakotta Hintergrund (Titel, Abschnitte)
+\newenvironment{terrafolie}{%
+  \setbeamercolor{background canvas}{bg=terra}%
+  \setbeamertemplate{footline}{}%
+}{}
+
+% ---------------------------------------------------------------------
+%  Grafik-Bausteine (TikZ)
+% ---------------------------------------------------------------------
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, shapes.symbols,
+                calc, fit, backgrounds, shadows}
+
+\tikzset{
+  % --- Kästen ---
+  kasten/.style    = {rectangle, rounded corners=2.5mm, fill=karte, draw=none,
+                      inner xsep=3mm, inner ysep=2.5mm, align=center, font=\small},
+  terrakasten/.style = {kasten, fill=terra, text=tinte},
+  dunkelkasten/.style = {kasten, fill=tinte, text=creme},
+  hellkasten/.style  = {kasten, fill=terrahell},
+  randkasten/.style  = {kasten, draw=tinte, line width=0.5mm},
+  titel/.style     = {font=\titelschrift\normalsize},
+  klein/.style     = {font=\scriptsize, text=leise, align=center},
+  % --- Pfeile ---
+  pfeil/.style     = {-{Latex[length=2.6mm, width=2.2mm]}, line width=0.75mm, draw=tinte},
+  doppelpfeil/.style = {{Latex[length=2.6mm, width=2.2mm]}-{Latex[length=2.6mm, width=2.2mm]},
+                      line width=0.75mm, draw=tinte},
+  duennpfeil/.style = {-{Latex[length=2mm]}, line width=0.4mm, draw=leise},
+  % --- Nummer im Kreis ---
+  nummer/.style    = {circle, fill=terra, text=tinte, minimum size=7mm, inner sep=0pt,
+                      font=\titelschrift\small},
+  nummerdunkel/.style = {nummer, fill=tinte, text=creme},
+}
+
+% Bildschirm (PC):  \pic[scale=..] at (x,y) {bildschirm={farbe}};
+\tikzset{
+  pics/bildschirm/.style = {code = {
+    \fill[#1, rounded corners=1mm] (-0.8,-0.05) rectangle (0.8,1.0);
+    \fill[creme, rounded corners=0.5mm] (-0.68,0.07) rectangle (0.68,0.88);
+    \fill[#1] (-0.12,-0.05) rectangle (0.12,-0.28);
+    \fill[#1, rounded corners=0.5mm] (-0.42,-0.28) rectangle (0.42,-0.36);
+  }},
+  pics/bildschirm/.default = tinte,
+  % Server
+  pics/server/.style = {code = {
+    \foreach \y in {0,0.42,0.84}{
+      \fill[#1, rounded corners=1mm] (-0.7,\y) rectangle (0.7,\y+0.36);
+      \fill[creme] (0.38,\y+0.18) circle (0.06);
+      \fill[creme] (0.55,\y+0.18) circle (0.06);
+      \fill[creme, rounded corners=0.3mm] (-0.55,\y+0.14) rectangle (0.1,\y+0.22);
+    }
+  }},
+  pics/server/.default = tinte,
+  % Dokument mit Eselsohr
+  pics/dokument/.style = {code = {
+    \fill[#1] (-0.45,-0.6) -- (-0.45,0.6) -- (0.2,0.6) -- (0.45,0.35) -- (0.45,-0.6) -- cycle;
+    \fill[creme, opacity=0.55] (0.2,0.6) -- (0.2,0.35) -- (0.45,0.35) -- cycle;
+    \foreach \y in {0.15,-0.05,-0.25}{\fill[creme] (-0.3,\y) rectangle (0.3,\y+0.07);}
+  }},
+  pics/dokument/.default = tinte,
+  % Ordner
+  pics/ordner/.style = {code = {
+    \fill[#1, rounded corners=0.6mm] (-0.6,-0.4) rectangle (0.6,0.35);
+    \fill[#1, rounded corners=0.6mm] (-0.6,0.25) -- (-0.6,0.5) -- (-0.15,0.5) -- (0,0.35) -- (-0.1,0.25) -- cycle;
+  }},
+  pics/ordner/.default = terra,
+  % Person
+  pics/person/.style = {code = {
+    \fill[#1] (0,0.55) circle (0.26);
+    \fill[#1] (-0.45,-0.45) .. controls (-0.45,0.25) and (0.45,0.25) .. (0.45,-0.45) -- cycle;
+  }},
+  pics/person/.default = tinte,
+  % Datenbank (Zylinder)
+  pics/datenbank/.style = {code = {
+    \fill[#1] (-0.5,-0.5) rectangle (0.5,0.4);
+    \fill[#1] (0,-0.5) ellipse (0.5 and 0.16);
+    \fill[#1!70!creme] (0,0.4) ellipse (0.5 and 0.16);
+    \draw[creme, line width=0.3mm] (-0.5,0.1) arc (180:360:0.5 and 0.16);
+    \draw[creme, line width=0.3mm] (-0.5,-0.2) arc (180:360:0.5 and 0.16);
+  }},
+  pics/datenbank/.default = tinte,
+  % Schloss
+  pics/schloss/.style = {code = {
+    \draw[#1, line width=0.6mm] (-0.18,0.05) -- (-0.18,0.22) arc (180:0:0.18) -- (0.18,0.05);
+    \fill[#1, rounded corners=0.5mm] (-0.3,-0.3) rectangle (0.3,0.08);
+  }},
+  pics/schloss/.default = tinte,
+  % Häkchen
+  pics/haken/.style = {code = {
+    \draw[#1, line width=0.9mm, line cap=round, line join=round] (-0.25,0) -- (-0.07,-0.18) -- (0.28,0.2);
+  }},
+  pics/haken/.default = gut,
+  % Wolke (Internet)
+  pics/wolke/.style = {code = {
+    \fill[#1] (-0.5,-0.2) circle (0.3); \fill[#1] (0,0.05) circle (0.42);
+    \fill[#1] (0.5,-0.18) circle (0.32); \fill[#1] (-0.5,-0.5) rectangle (0.5,-0.18);
+  }},
+  pics/wolke/.default = leise,
+  % Lautsprecher
+  pics/lautsprecher/.style = {code = {
+    \fill[#1] (-0.35,-0.15) rectangle (-0.15,0.15);
+    \fill[#1] (-0.15,-0.15) -- (0.12,-0.38) -- (0.12,0.38) -- (-0.15,0.15) -- cycle;
+    \draw[#1, line width=0.5mm] (0.25,-0.18) arc (-40:40:0.28);
+    \draw[#1, line width=0.5mm] (0.33,-0.3) arc (-40:40:0.46);
+  }},
+  pics/lautsprecher/.default = tinte,
+  % Stern
+  pics/stern/.style = {code = {
+    \node[star, star points=5, star point ratio=2.3, fill=#1, minimum size=5mm, inner sep=0pt] {};
+  }},
+  pics/stern/.default = terra,
+}
+
+% Bildschirmfoto mit hellem Rahmen:  \bildschirmfoto{breite}{datei}
+\newcommand{\bildschirmfoto}[2]{%
+  \tikz\node[fill=terrahell, rounded corners=2mm, inner sep=1.5mm]
+    {\includegraphics[width=#1]{#2}};}

@@ -1,0 +1,8 @@
+{
+  "id": "std-10-fehler",
+  "titel": "Tippfehler verbessern",
+  "stufe": 2,
+  "anleitung": "In diesem Text sind zwei Fehler. Verbessere sie.",
+  "reihenfolge": 10,
+  "standard": true
+}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block body_attr %}{% if erg.bestanden %}data-konfetti{% endif %}{% endblock %}
+{% block inhalt %}
+{% set offen = erg.pruefpunkte | rejectattr('ok') | list %}
+<div class="karte ergebnis-kopf" data-auto-vorlesen="{{ spruch }} {% if not erg.bestanden %}{{ erg.pruefpunkte | selectattr('ok') | list | length }} von {{ erg.pruefpunkte | length }} Punkten sind richtig.{% endif %}">
+  {% if erg.bestanden %}
+    <div class="gross">🎉</div>
+    <h1>{{ spruch }}</h1>
+    <div class="sterne">{% for i in range(3) %}{% if i < sterne %}★{% else %}<span class="aus">★</span>{% endif %}{% endfor %}</div>
+    <p>Du hast die Aufgabe „{{ a.titel if a else v.aufgabe_id }}“ geschafft.</p>
+  {% else %}
+    <div class="gross">💪</div>
+    <h1>{{ spruch }}</h1>
+    <p style="font-size:1.2rem"><strong>{{ erg.pruefpunkte | selectattr('ok') | list | length }} von {{ erg.pruefpunkte | length }}</strong> Punkten sind schon richtig.</p>
+    <div class="balken punkte-balken"><span style="width:{{ erg.punkte }}%"></span></div>
+  {% endif %}
+  <button class="vorlesen" data-ziel="#ergebnis-liste" title="Alles vorlesen">🔊</button>
+</div>
+
+<div class="karte" id="ergebnis-liste">
+  <h2 style="margin-top:0">{% if erg.bestanden %}Das hast du gemacht{% else %}Das habe ich geprüft{% endif %}</h2>
+  <ul class="todo">
+    {% for p in erg.pruefpunkte %}
+    <li class="{{ 'ok' if p.ok else 'offen' }}">
+      <span class="haken">{{ '✅' if p.ok else '🔸' }}</span>
+      <span class="text">
+        {{ p.beschreibung }}
+        {% if not p.ok %}
+          <br><span class="klein">{{ p.meldung }}</span>
+          {% if p.funde %}<ul class="funde">{% for f in p.funde %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+          {% if p.wo and p.eigenschaft != 'rest' %}<br><span class="leise klein">🧭 {{ p.wo }}</span>{% endif %}
+        {% endif %}
+      </span>
+      <button class="vorlesen" data-vorlesen="{{ p.beschreibung }} {% if not p.ok %}{{ p.meldung }} {{ (p.funde or []) | join(' ') }}{% else %}Richtig.{% endif %}" title="Vorlesen">🔊</button>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+
+{% if vorschau and not erg.bestanden and erg.markierungen %}
+<div class="karte">
+  <h2 style="margin-top:0">Deine Datei</h2>
+  <p>Hier stimmt noch etwas nicht: <span class="markiert-erklaerung">so markiert</span></p>
+  <div class="vorschau-rahmen">{{ vorschau }}</div>
+</div>
+{% endif %}
+
+<div class="knopfreihe">
+  {% if not erg.bestanden and a %}
+    <a class="knopf gross" href="{{ url_for('aufgabe', aid=a.id) }}">🔁 Verbessern und nochmal abgeben</a>
+  {% endif %}
+  {% if st.empfehlung and (erg.bestanden or not a) %}
+    <a class="knopf gross gruen" href="{{ url_for('aufgabe', aid=st.empfehlung.id) }}">Nächste Aufgabe ▶</a>
+  {% endif %}
+  <a class="knopf gross leise" href="{{ url_for('start') }}">Zur Übersicht</a>
+</div>
+{% if not erg.bestanden %}
+<p class="mitte leise">Tipp: Deine Datei ist noch in Word offen. Verbessere sie dort, speichere mit Strg + S und gib sie nochmal ab.</p>
+{% endif %}
+{% endblock %}

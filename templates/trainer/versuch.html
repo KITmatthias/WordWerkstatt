@@ -1,0 +1,19 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<p><a href="{{ url_for('trainer_lernender', lid=v.lernender_id) }}">← {{ l.name if l else 'Zurück' }}</a></p>
+<h1>{{ a.titel if a else v.aufgabe_id }} – {{ v.zeit | datum }}</h1>
+<p>{% if v.bestanden %}<span class="etikett gruen">✅ geschafft</span>{% else %}<span class="etikett orange">{{ v.punkte }} %</span>{% endif %}
+  {% if v.datei %} · <a href="{{ url_for('trainer_versuch_datei', vid=v.id) }}">⬇ Abgegebene Datei herunterladen</a>{% endif %}</p>
+<div class="zwei-spalten">
+  <div class="karte">
+    <ul class="todo">
+    {% for p in erg.pruefpunkte %}
+      <li class="{{ 'ok' if p.ok else 'offen' }}"><span class="haken">{{ '✅' if p.ok else '🔸' }}</span>
+        <span class="text">{{ p.beschreibung }}{% if not p.ok %}<br><span class="klein">{{ p.meldung }}</span>
+        {% if p.funde %}<ul class="funde">{% for f in p.funde %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}{% endif %}</span></li>
+    {% endfor %}
+    </ul>
+  </div>
+  <div>{% if vorschau %}<div class="vorschau-rahmen">{{ vorschau }}</div>{% endif %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block inhalt %}
+<div class="mitte" id="code-eingabe" data-url="{{ url_for('anmelden', lid=l.id) }}">
+  <p style="font-size:3.5rem;margin:0">{{ l.bild }}</p>
+  <h1>Hallo {{ l.name }}!
+    <button class="vorlesen" data-vorlesen="Hallo {{ l.name }}! Tippe deine drei Bilder an, in der richtigen Reihenfolge." title="Vorlesen">🔊</button></h1>
+  <p>Tippe deine <strong>3 Bilder</strong> an – in der richtigen Reihenfolge.</p>
+  <div class="code-punkte" aria-live="polite"><span></span><span></span><span></span></div>
+  <div class="meldung fehler" id="code-meldung" style="display:none;max-width:560px;margin:0 auto 1rem"></div>
+  <div class="code-bilder">
+    {% for i in reihenfolge %}
+    <button type="button" data-bild="{{ i }}" aria-label="{{ CODE_NAMEN[i] }}">{{ CODE_BILDER[i] }}</button>
+    {% endfor %}
+  </div>
+  <div class="knopfreihe">
+    <button class="knopf leise" type="button" id="code-zurueck">⌫ Ein Bild zurück</button>
+    <a class="knopf leise" href="{{ url_for('anmeldung') }}">Das bin ich nicht</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+  "id": "std-13-nummerierung",
+  "titel": "Eine Nummerierung machen",
+  "stufe": 3,
+  "anleitung": "Bei einer Nummerierung stehen Zahlen vor den Zeilen: 1, 2, 3. Gut für Anleitungen.",
+  "reihenfolge": 13,
+  "standard": true
+}

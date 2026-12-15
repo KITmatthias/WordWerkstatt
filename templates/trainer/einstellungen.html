@@ -1,0 +1,27 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<h1>Einstellungen</h1>
+<div class="zwei-spalten">
+<div class="karte">
+  <h2 style="margin-top:0">Trainer-Passwort ändern</h2>
+  <form method="post" class="zeilen">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <label>Altes Passwort</label><input type="password" name="alt" required>
+    <label>Neues Passwort</label><input type="password" name="neu" required>
+    <label>Neues Passwort wiederholen</label><input type="password" name="neu2" required>
+    <p><button class="knopf" type="submit">Ändern</button></p>
+  </form>
+</div>
+<div class="karte">
+  <h2 style="margin-top:0">Wo liegen die Daten?</h2>
+  <p>Alles liegt in diesem Ordner auf dem Rechner, auf dem die Word-Werkstatt läuft:</p>
+  <p><code>{{ daten }}</code></p>
+  <ul class="klein">
+    <li><code>lernstand.db</code> – Lernende, Versuche, Einstellungen</li>
+    <li><code>aufgaben\</code> – eigene Aufgaben (je ein Ordner mit Aufgabe.docx und Loesung.docx)</li>
+    <li><code>abgaben\</code> – alle abgegebenen Dateien</li>
+  </ul>
+  <p class="klein"><strong>Sicherung:</strong> Diesen ganzen Ordner regelmäßig kopieren – dann ist nichts verloren.</p>
+</div>
+</div>
+{% endblock %}

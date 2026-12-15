@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block titel %}{{ a.titel }} – Word-Werkstatt{% endblock %}
+{% block inhalt %}
+{% set letzte = {} %}
+{% if letzter %}{% for p in (letzter.ergebnis | fromjson).pruefpunkte %}{% set _ = letzte.update({p.id: p.ok}) %}{% endfor %}{% endif %}
+<p><a href="{{ url_for('start') }}">← Zurück zur Übersicht</a></p>
+<h1>{{ a.titel }}
+  <button class="vorlesen" data-ziel="#vorlese-text" title="Aufgabe vorlesen">🔊</button></h1>
+<div id="vorlese-text" style="display:none">{{ a.titel }}. {{ a.anleitung }} Das musst du machen: {% for t in todo %}{{ t.text }} {% endfor %}</div>
+{% if a.anleitung %}<p style="font-size:1.15rem">{{ a.anleitung }}</p>{% endif %}
+{% if st.bestanden %}<div class="meldung gut">✅ Diese Aufgabe hast du schon geschafft. Du kannst sie gerne nochmal machen.</div>{% endif %}
+
+<div class="karte schritt">
+  <div class="schritt-nr">1</div>
+  <div class="schritt-inhalt">
+    <h2>Öffne die Aufgabe</h2>
+    <a class="knopf gross" href="{{ url_for('aufgabe_datei', aid=a.id) }}">📄 Aufgabe in Word öffnen</a>
+    <p class="leise klein">Die Datei öffnet sich in Word. Kommt oben ein gelber Balken „Geschützte Ansicht“?
+      Dann klicke dort auf <strong>„Bearbeitung aktivieren“</strong>.</p>
+  </div>
+</div>
+
+<div class="karte schritt">
+  <div class="schritt-nr">2</div>
+  <div class="schritt-inhalt">
+    <h2>Das musst du machen</h2>
+    <ul class="todo">
+      {% for t in todo %}
+      {% set war = letzte.get(t.id) %}
+      <li class="{% if war == true %}ok{% elif war == false %}offen{% endif %}">
+        <span class="haken">{% if war == true %}✅{% elif war == false %}🔸{% elif t.rest %}🛡️{% else %}⬜{% endif %}</span>
+        <span class="text">{{ t.text }}</span>
+        <button class="vorlesen" data-vorlesen="{{ t.text }}" title="Vorlesen">🔊</button>
+      </li>
+      {% endfor %}
+    </ul>
+    {% if letzter %}<p class="leise klein">✅ und 🔸 zeigen, wie dein letzter Versuch war.</p>{% endif %}
+  </div>
+</div>
+
+<div class="karte schritt">
+  <div class="schritt-nr">3</div>
+  <div class="schritt-inhalt">
+    <h2>Speichere in Word</h2>
+    <p>Drück <span class="taste">Strg</span> + <span class="taste">S</span> – oder klicke oben links auf die Diskette 💾.</p>
+  </div>
+</div>
+
+<div class="karte schritt">
+  <div class="schritt-nr">4</div>
+  <div class="schritt-inhalt">
+    <h2>Gib die Datei ab</h2>
+    <div class="ablage" id="ablage" data-url="{{ url_for('abgeben', aid=a.id) }}" tabindex="0" role="button">
+      <span class="gross">📥</span>
+      <strong>Zieh die Datei hierher</strong><br>oder klicke hier und such sie aus.
+      <input type="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </div>
+    <p class="leise klein">Die Datei heißt „{{ a.titel }} - {{ g.lernender.name }}.docx“ und liegt meistens im Ordner <strong>Downloads</strong>.</p>
+    <div class="pruefe" id="pruefe"><span class="dreh">⚙️</span> Ich schaue mir deine Datei an …</div>
+    <div class="meldung fehler" id="abgabe-fehler" style="display:none" aria-live="assertive"></div>
+  </div>
+</div>
+
+<div class="karte" data-hilfe-url="{{ url_for('hilfe_nutzen', aid=a.id) }}">
+  <h2 style="margin-top:0">🙋 Brauchst du Hilfe?</h2>
+  <div class="hilfe-knoepfe">
+    <button class="knopf hell" type="button" data-hilfe="1">👀 So soll es aussehen</button>
+    <button class="knopf hell" type="button" data-hilfe="2">🧭 Wo finde ich das?</button>
+    <button class="knopf hell" type="button" data-hilfe="3">👣 Schritt für Schritt</button>
+  </div>
+  <div class="hilfe-teil" id="hilfe-1">
+    <h3>So soll es am Ende aussehen:</h3>
+    <div class="vorschau-rahmen">{{ vorschau }}</div>
+  </div>
+  <div class="hilfe-teil" id="hilfe-2">
+    <h3>Wo finde ich das in Word?</h3>
+    {% for t in todo if t.wo and not t.rest %}
+    <div class="hilfe-punkt"><strong>{{ t.text }}</strong><br>→ {{ t.wo }}
+      <button class="vorlesen" data-vorlesen="{{ t.text }} Du findest das hier: {{ t.wo | replace('→', ',') }}" title="Vorlesen">🔊</button></div>
+    {% endfor %}
+  </div>
+  <div class="hilfe-teil" id="hilfe-3">
+    <h3>Schritt für Schritt:</h3>
+    {% for t in todo if t.schritte and not t.rest %}
+    <div class="hilfe-punkt"><strong>{{ t.text }}</strong>
+      <button class="vorlesen" data-vorlesen="{{ t.text }} {% for s in t.schritte %}{{ loop.index }}. {{ s }} {% endfor %}" title="Vorlesen">🔊</button>
+      <ol>{% for s in t.schritte %}<li>{{ s }}</li>{% endfor %}</ol>
+      {% if t.kuerzel %}<div class="leise klein">⌨️ Tastenkürzel: {{ t.kuerzel }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

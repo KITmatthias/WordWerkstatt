@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block kopf_rechts %}<a class="knopf hell klein" href="{{ url_for('trainer_anmelden') }}">Trainer</a>{% endblock %}
+{% block inhalt %}
+<h1>Hallo! Wer bist du? <button class="vorlesen" data-vorlesen="Hallo! Wer bist du? Klicke auf deinen Namen." title="Vorlesen">🔊</button></h1>
+<p class="leise">Klicke auf deinen Namen.</p>
+{% if lernende %}
+<div class="kacheln">
+  {% for l in lernende %}
+  <a class="kachel" href="{{ url_for('anmelden', lid=l.id) }}">
+    <span class="avatar">{{ l.bild }}</span>{{ l.name }}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="karte">
+  <p>Es gibt noch keine Namen. Der Trainer legt sie im <a href="{{ url_for('trainer_anmelden') }}">Trainerbereich</a> an.</p>
+</div>
+{% endif %}
+{% endblock %}

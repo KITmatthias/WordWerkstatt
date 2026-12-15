@@ -1,0 +1,8 @@
+{
+  "id": "std-19-querformat",
+  "titel": "Querformat und Seitenränder",
+  "stufe": 4,
+  "anleitung": "Eine Seite kann hoch oder quer liegen. Außerdem kannst du einstellen, wie viel Rand frei bleibt.",
+  "reihenfolge": 19,
+  "standard": true
+}

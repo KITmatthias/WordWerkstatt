@@ -1,0 +1,27 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap">
+  <h1 style="margin:0">Aufgaben</h1>
+  <a class="knopf" href="{{ url_for('trainer_aufgabe_neu') }}">➕ Neue Aufgabe hochladen</a>
+</div>
+<p class="leise klein">Eine Aufgabe = eine Word-Datei zum Bearbeiten + eine Word-Datei mit der Lösung.
+  Die Word-Werkstatt findet die Unterschiede selbst und macht daraus die Liste „Das musst du machen“.</p>
+{% for s in range(1, 6) %}
+  {% set liste = aufgaben | selectattr('stufe', 'equalto', s) | list %}
+  {% if liste %}
+  <h2>Stufe {{ s }}</h2>
+  <table class="liste karte" style="padding:0">
+    <tr><th style="width:35%">Titel</th><th>Bereiche</th><th>Prüfpunkte</th><th>Art</th><th>Status</th></tr>
+    {% for a in liste %}
+    <tr {% if not a.aktiv %}style="opacity:.55"{% endif %}>
+      <td><a href="{{ url_for('trainer_aufgabe', aid=a.id) }}">{{ a.titel }}</a></td>
+      <td>{% for k in a.kategorien %}<span class="etikett" title="{{ KATEGORIEN[k][0] }}">{{ KATEGORIEN[k][1] }} {{ KATEGORIEN[k][0] }}</span> {% endfor %}</td>
+      <td>{{ a.aktive_pruefpunkte | length }}</td>
+      <td>{{ 'Standard' if a.standard else 'eigene' }}</td>
+      <td>{% if a.fehler %}<span class="etikett orange">⚠ {{ a.fehler }}</span>{% elif a.aktiv %}<span class="etikett gruen">aktiv</span>{% else %}<span class="etikett">abgeschaltet</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+{% endfor %}
+{% endblock %}

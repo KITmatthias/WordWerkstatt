@@ -1,0 +1,88 @@
+{% extends "trainer/basis.html" %}
+{% block trainer %}
+<p><a href="{{ url_for('trainer_aufgaben') }}">← Alle Aufgaben</a></p>
+<h1>{{ a.titel }}</h1>
+{% if a.fehler %}<div class="meldung fehler">⚠ {{ a.fehler }}</div>{% endif %}
+<p class="leise">{{ 'Standardaufgabe' if a.standard else 'Eigene Aufgabe' }} · Ordner: <code>{{ a.ordner }}</code> ·
+  <a href="{{ url_for('trainer_aufgabe_datei', aid=a.id, welche='Aufgabe') }}">Aufgabe.docx</a> ·
+  <a href="{{ url_for('trainer_aufgabe_datei', aid=a.id, welche='Loesung') }}">Lösung.docx</a></p>
+
+<form method="post" class="zeilen">
+<input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="einstellungen">
+<div class="zwei-spalten">
+  <div class="karte">
+    <h2 style="margin-top:0">Das ist zu tun</h2>
+    <p class="klein leise">Diese Liste hat die Word-Werkstatt aus dem Unterschied zwischen Aufgabe und Lösung gemacht.
+      Ohne Haken wird ein Punkt nicht geprüft und den Lernenden nicht angezeigt.</p>
+    {% for p in a.pruefpunkte %}
+    <label class="pp-zeile" style="font-weight:normal;margin:0">
+      <input type="checkbox" name="pp_{{ p.id }}" value="1" {{ 'checked' if p.aktiv }}>
+      <span>{{ p.beschreibung }}<br><span class="etikett">{{ KATEGORIEN[p.kategorie][1] }} {{ KATEGORIEN[p.kategorie][0] }}</span>
+        {% if p.eigenschaft == 'rest' %}<span class="klein leise"> – prüft, dass sonst nichts verändert wurde</span>{% endif %}</span>
+    </label>
+    {% endfor %}
+  </div>
+  <div class="karte">
+    <h2 style="margin-top:0">Einstellungen</h2>
+    <label>Titel</label><input type="text" name="titel" class="breit" value="{{ a.titel }}" maxlength="80">
+    <label>Einleitung für die Lernenden</label><textarea name="anleitung">{{ a.anleitung }}</textarea>
+    <label>Stufe</label>
+    <select name="stufe">
+      <option value="0">automatisch (geschätzt: {{ a.stufe_auto }})</option>
+      {% for s in range(1, 6) %}<option value="{{ s }}" {{ 'selected' if e.stufe == s }}>Stufe {{ s }}</option>{% endfor %}
+    </select>
+    {% if a.standard and not e.stufe %}<span class="klein leise">(vorgegeben: Stufe {{ a.stufe }})</span>{% endif %}
+    <label>Sichtbar für Lernende</label>
+    <select name="aktiv"><option value="1" {{ 'selected' if a.aktiv }}>ja, aktiv</option><option value="0" {{ 'selected' if not a.aktiv }}>nein, abgeschaltet</option></select>
+    <p><button class="knopf" type="submit">Speichern</button></p>
+  </div>
+</div>
+</form>
+
+<div class="karte" id="test">
+  <h2 style="margin-top:0">Ausprobieren</h2>
+  <p class="klein">Lade eine bearbeitete Datei hoch, um zu sehen, was die Lernenden als Rückmeldung bekommen würden. Es wird nichts gespeichert.</p>
+  <form method="post" action="{{ url_for('trainer_aufgabe_testen', aid=a.id) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+    <input type="file" name="datei" accept=".docx" required> <button class="knopf klein" type="submit">Prüfen</button>
+  </form>
+  {% if test %}
+    {% if test.hinweis == 'unveraendert' %}<div class="meldung">Die Datei ist gleich wie die Aufgabe – es wurde nichts verändert.</div>
+    {% elif test.hinweis == 'falsche_datei' %}<div class="meldung">Diese Datei passt nicht zur Aufgabe.</div>
+    {% else %}
+    <p><strong>{{ test.punkte }} %</strong> – {{ 'bestanden ✅' if test.bestanden else 'noch nicht bestanden' }}</p>
+    <ul class="todo">{% for p in test.pruefpunkte %}<li class="{{ 'ok' if p.ok else 'offen' }}"><span class="haken">{{ '✅' if p.ok else '🔸' }}</span>
+      <span class="text">{{ p.beschreibung }}<br><span class="klein">{{ p.meldung }}</span>
+      {% if p.funde %}<ul class="funde">{% for f in p.funde %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}</span></li>{% endfor %}</ul>
+    {% endif %}
+  {% endif %}
+</div>
+
+{% if vorschau_a %}
+<div class="zwei-spalten">
+  <div><h2>Aufgabe</h2><div class="vorschau-rahmen">{{ vorschau_a }}</div></div>
+  <div><h2>Lösung</h2><div class="vorschau-rahmen">{{ vorschau_l }}</div></div>
+</div>
+{% endif %}
+
+{% if not a.standard %}
+<div class="karte" style="margin-top:1.5rem">
+  <h2 style="margin-top:0">Dateien ersetzen</h2>
+  <div class="zwei-spalten">
+    {% for welche, name in [('aufgabe', 'Aufgabe.docx'), ('loesung', 'Lösung.docx')] %}
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="{{ welche }}">
+      <label class="klein"><strong>{{ name }}</strong> ersetzen</label><br>
+      <input type="file" name="datei" accept=".docx" required> <button class="knopf klein hell" type="submit">Ersetzen</button>
+    </form>
+    {% endfor %}
+  </div>
+  <form method="post" style="margin-top:1rem" onsubmit="return confirm('Aufgabe wirklich löschen? Die bisherigen Versuche bleiben in der Auswertung.');">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}"><input type="hidden" name="aktion" value="loeschen">
+    <button class="knopf klein rot" type="submit">Aufgabe löschen</button>
+  </form>
+</div>
+{% else %}
+<p class="klein leise">Standardaufgaben kann man nicht ändern oder löschen, aber oben abschalten. Eigene Varianten einfach als neue Aufgabe hochladen.</p>
+{% endif %}
+{% endblock %}

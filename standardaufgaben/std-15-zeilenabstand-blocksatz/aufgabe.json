@@ -1,0 +1,8 @@
+{
+  "id": "std-15-zeilenabstand-blocksatz",
+  "titel": "Zeilenabstand und Blocksatz",
+  "stufe": 3,
+  "anleitung": "Mit mehr Abstand zwischen den Zeilen ist ein Text leichter zu lesen. Beim Blocksatz ist der Text links und rechts gerade.",
+  "reihenfolge": 15,
+  "standard": true
+}

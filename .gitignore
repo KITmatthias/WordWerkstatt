@@ -1,0 +1,19 @@
+.venv/
+daten/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editoren
+.vs/
+.vscode/
+.embedder/
+
+# LaTeX-Hilfsdateien der Präsentation
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.synctex.gz
