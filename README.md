@@ -1,344 +1,326 @@
 # Word-Werkstatt
 
-Lernsoftware für Word. Jugendliche bekommen Word-Aufgaben, bearbeiten sie im
-echten Word und geben die Datei ab. Die Word-Werkstatt prüft sofort, was schon
-stimmt und was noch fehlt. Sie bietet Hilfen an und hält den Fortschritt jeder
-Person fest.
+**A self-hosted learning platform for Microsoft Word basics, built for young people with learning difficulties.**
 
-Diese Anleitung hat zwei Teile:
+Learners download a Word exercise, work on it in the real Microsoft Word and upload the file again.
+Word-Werkstatt ("Word workshop") checks the document immediately, shows what is already correct and
+what is still missing, offers step-by-step help and keeps track of each learner's progress.
 
-* **[Teil A – Benutzung](#teil-a--benutzung)**: für alle, die mit der
-  Word-Werkstatt arbeiten. Was gestartet werden muss, wie sich Lernende anmelden,
-  wie Aufgaben erledigt werden und wie man neue Aufgaben richtig erstellt.
-* **[Teil B – Wartung und Erweiterung](#teil-b--wartung-und-erweiterung)**: für
-  die Person, die das System betreut. Installation, Sicherung, Updates,
-  Fehlersuche und wie man das Programm erweitert.
+*Deutsche Version: [README.de.md](README.de.md)*
+
+* Runs on **one PC** in the local network. Learners only need a browser and Word, nothing is installed on their PCs.
+* **Login with pictures** instead of passwords: each learner taps 3 pictures in a fixed order.
+* Trainers create new exercises from **just two Word files** (exercise + solution). The program works out the checks by itself, no rules need to be written.
+* **24 built-in exercises** in 5 levels, from bold text to a job application letter.
+* Python + Flask + SQLite, no database server, no build step. Runs on Windows or in Docker.
+
+> **Note:** The user interface is in **German**. In this README, buttons and messages are quoted
+> in German, with the English meaning in brackets.
+
+This guide has two parts:
+
+* **[Part A – Using Word-Werkstatt](#part-a--using-word-werkstatt)**: for everyone who works with it.
+  How to start it, how learners log in, how exercises are done and how to create good new exercises.
+* **[Part B – Maintenance and development](#part-b--maintenance-and-development)**: for the person
+  who looks after the system. Installation, backups, updates, troubleshooting and how to extend the program.
 
 ---
 
-# Teil A – Benutzung
+# Part A – Using Word-Werkstatt
 
-## A1. So funktioniert die Word-Werkstatt
+## A1. How it works
 
 ```
- Server-PC (Word-Werkstatt läuft hier)          Schüler-PC (Gast-Konto)
+ Server PC (Word-Werkstatt runs here)           Learner PC (guest account)
  ┌─────────────────────────────┐                ┌───────────────────────────┐
- │ Programmfenster bleibt offen│  ◄── Browser ──│ Name + Bild-Code          │
- │ speichert alles zentral     │                │ Aufgabe holen → in Word   │
- │                             │  ── Prüfung ──►│ Datei abgeben → Ergebnis  │
+ │ program window stays open   │  ◄── browser ──│ name + picture code       │
+ │ stores everything centrally │                │ get exercise → Word       │
+ │                             │  ── check ────►│ upload file → result      │
  └─────────────────────────────┘                └───────────────────────────┘
 ```
 
-* Die Word-Werkstatt läuft auf **einem** PC im Netzwerk, dem **Server-PC**.
-* Auf den **Schüler-PCs** wird nichts installiert. Man braucht dort nur einen
-  Browser (am besten **Microsoft Edge**) und **Word**.
-* Alles wird auf dem Server-PC gespeichert. Wenn sich jemand vom Gast-Konto
-  abmeldet, geht also nichts verloren.
+* Word-Werkstatt runs on **one** PC in the network, the **server PC**.
+* Nothing is installed on the **learner PCs**. They only need a browser (preferably
+  **Microsoft Edge**) and **Word**.
+* Everything is stored on the server PC, so nothing is lost when someone logs out of a guest account.
 
-Es gibt zwei Rollen:
+There are two roles:
 
-| Rolle | Was sie macht | Wo |
+| Role | What they do | Where |
 |---|---|---|
-| **Lernende** | Aufgaben erledigen | Startseite, z. B. `http://192.168.1.20:8080` |
-| **Trainer** | Lernende anlegen, Fortschritt ansehen, Aufgaben verwalten | `…:8080/trainer` |
+| **Learners** (Lernende) | do exercises | start page, e.g. `http://192.168.1.20:8080` |
+| **Trainer** | add learners, view progress, manage exercises | `…:8080/trainer` |
 
-## A2. Starten
+## A2. Starting
 
-### Jeden Tag vor dem Unterricht
+### Every day before class
 
-1. Auf dem Server-PC im Ordner `WordWerkstatt` doppelt auf **`start.bat`** klicken.
-2. Ein schwarzes Fenster geht auf und zeigt zum Beispiel:
+1. On the server PC, double-click **`start.bat`** in the `WordWerkstatt` folder.
+2. A black console window opens and shows, for example:
    ```
    Word-Werkstatt läuft.
    Auf diesem PC:        http://localhost:8080
    Auf den Schüler-PCs:  http://192.168.1.20:8080
    ```
-3. **Das Fenster offen lassen**, solange gearbeitet wird. Schließt man es, ist die
-   Word-Werkstatt aus.
-4. Auf den Schüler-PCs im Browser die Adresse „Auf den Schüler-PCs“ öffnen.
-   Tipp: als Favorit in der Favoritenleiste speichern.
+   ("Word-Werkstatt is running. On this PC: … On the learner PCs: …")
+3. **Keep the window open** as long as people are working. Closing it stops Word-Werkstatt.
+4. On the learner PCs, open the address shown under "Auf den Schüler-PCs" in the browser.
+   Tip: save it as a favourite in the favourites bar.
 
-Nach dem Unterricht das Fenster einfach schließen.
+After class, simply close the window.
 
-> Ändert sich die Adresse von Tag zu Tag, hat der Server-PC keine feste
-> IP-Adresse. Siehe [B4](#b4-dauerbetrieb-feste-adresse-autostart).
+> If the address changes from day to day, the server PC has no fixed IP address.
+> See [B4](#b4-permanent-operation-fixed-address-autostart).
 
-### Beim allerersten Start
+### The very first start
 
-* Python muss installiert sein (siehe [B2](#b2-installation)).
-* Der erste Start dauert etwas länger, weil sich das Programm einrichtet.
-  Dafür braucht es Internet.
-* Windows fragt eventuell nach der Firewall: **„Private Netzwerke“ erlauben**.
-  Sonst können die Schüler-PCs die Seite nicht öffnen.
-* Gleich danach auf dem Server-PC `http://localhost:8080/trainer` öffnen und das
-  **Trainer-Passwort** festlegen (mindestens 6 Zeichen). Wer das Passwort zuerst
-  festlegt, ist Trainer – also nicht warten.
+* Python must be installed (see [B2](#b2-installation)).
+* The first start takes a bit longer because the program sets itself up. This needs internet access.
+* Windows may ask about the firewall: **allow "Private networks"**. Otherwise the learner PCs cannot open the page.
+* Right afterwards, open `http://localhost:8080/trainer` on the server PC and set the
+  **trainer password** (at least 6 characters). Whoever sets the password first becomes the trainer, so do it straight away.
 
-## A3. Lernende anlegen (Trainer)
+## A3. Adding learners (trainer)
 
-1. `…/trainer` öffnen und anmelden. Auf der Startseite gibt es dafür oben rechts
-   den Knopf **Trainer**.
-2. **👥 Lernende** → „Neue Person anlegen“:
-   * **Vorname**: so steht er auf der Anmeldeseite. Nur Vornamen verwenden. Bei
-     gleichen Vornamen den Anfangsbuchstaben des Nachnamens dazuschreiben
-     (z. B. „Lena M.“).
-   * **Bild**: ein Tier oder Symbol. Daran erkennt man sich schneller als am Namen.
-   * **Bild-Code**: 3 Bilder in einer festen Reihenfolge. Ein zufälliger Code ist
-     schon vorausgewählt.
-   * **Ohne Bild-Code** nur anhaken, wenn sich jemand gar keinen Code merken kann.
-     Dann kann aber jeder unter diesem Namen arbeiten.
-3. Nach dem Anlegen öffnet sich die Seite der Person. Dort ist eine
-   **Anmelde-Karte** mit Name und Code. Mit **🖨 Drucken** ausdrucken und der
-   Person geben.
+1. Open `…/trainer` and log in. The start page has a **Trainer** button in the top right corner.
+2. **👥 Lernende** (Learners) → "Neue Person anlegen" (Add new person):
+   * **Vorname** (first name): shown like this on the login page. Use first names only. If two
+     people have the same first name, add the initial of the last name (e.g. "Lena M.").
+   * **Bild** (picture): an animal or symbol. People recognise it faster than their name.
+   * **Bild-Code** (picture code): 3 pictures in a fixed order. A random code is already pre-selected.
+   * Only tick **Ohne Bild-Code** (without picture code) if someone really cannot remember a code.
+     Then anyone can work under this name.
+3. After saving, the person's page opens. It contains a **login card** with name and code.
+   Print it with **🖨 Drucken** (Print) and give it to the person.
 
-Den Code kann man jederzeit auf der Seite der Person nachschauen oder ändern.
+The code can be looked up or changed on the person's page at any time.
 
-## A4. Anmelden und abmelden (Lernende)
+## A4. Logging in and out (learners)
 
-1. Die Adresse der Word-Werkstatt im Browser öffnen.
-2. Auf den **eigenen Namen** tippen.
-3. Die **3 Bilder** in der richtigen Reihenfolge antippen. Nach dem dritten Bild
-   geht es automatisch weiter.
-   * Falsches Bild erwischt? **⌫ Ein Bild zurück**.
-   * Falscher Name? **Das bin ich nicht**.
-   * Nach 5 falschen Versuchen ist der Name für 1 Minute gesperrt.
-4. Am Ende **immer oben rechts auf „Abmelden 👋“** klicken. Das ist wichtig, weil
-   sich mehrere Personen einen PC teilen.
+1. Open the Word-Werkstatt address in the browser.
+2. Tap **your own name**.
+3. Tap the **3 pictures** in the correct order. After the third picture you are logged in automatically.
+   * Wrong picture? **⌫ Ein Bild zurück** (one picture back).
+   * Wrong name? **Das bin ich nicht** (That's not me).
+   * After 5 wrong attempts the name is locked for 1 minute.
+4. When finished, **always click "Abmelden 👋" (Log out) in the top right corner**. This matters
+   because several people share one PC.
 
-Vergisst jemand das Abmelden, meldet die Word-Werkstatt nach **45 Minuten** ohne
-Aktivität automatisch ab.
+If someone forgets to log out, Word-Werkstatt logs them out automatically after **45 minutes** of inactivity.
 
-## A5. Eine Aufgabe erledigen (Lernende)
+## A5. Doing an exercise (learners)
 
-### Die Startseite
+### The start page
 
-* Oben steht groß **„Deine nächste Aufgabe“** mit dem Knopf **Los geht's ▶**.
-  Das ist immer der einfachste Weg weiterzumachen.
-* Darunter stehen alle Aufgaben, sortiert nach **Stufe 1 bis 5**:
-  📝 neu · 🔸 angefangen · ✅ geschafft (mit Sternen) · 🔒 noch gesperrt
-* Ganz unten steht **„Das kannst du schon“**: ein Balken pro Bereich
-  (Schrift, Listen, Tabellen …).
+* At the top, in large letters: **"Deine nächste Aufgabe"** (Your next exercise) with the button
+  **Los geht's ▶** (Let's go). This is always the easiest way to continue.
+* Below that are all exercises, sorted by **level 1 to 5**:
+  📝 new · 🔸 started · ✅ done (with stars) · 🔒 still locked
+* At the bottom: **"Das kannst du schon"** (What you can already do), one bar per skill area
+  (font, lists, tables …).
 
-### Die Aufgabenseite – 4 Schritte
+### The exercise page – 4 steps
 
-| Schritt | Was zu tun ist |
+| Step | What to do |
 |---|---|
-| **1 Öffne die Aufgabe** | Auf **📄 Aufgabe in Word öffnen** klicken. In Edge erscheint oben rechts der Download, dort auf **Datei öffnen** klicken. Kommt in Word ein gelber Balken „Geschützte Ansicht“, auf **Bearbeitung aktivieren** klicken. |
-| **2 Das musst du machen** | Die Liste abarbeiten. Bei jedem Punkt liest 🔊 den Text vor. |
-| **3 Speichere in Word** | **Strg + S** drücken. Ohne Speichern kommt die Änderung nicht in die Datei! |
-| **4 Gib die Datei ab** | Die Datei in das gestrichelte Feld ziehen **oder** auf das Feld klicken und die Datei aussuchen. Sie liegt im Ordner **Downloads** und heißt „*Titel der Aufgabe* - *Vorname*.docx“. |
+| **1 Open the exercise** | Click **📄 Aufgabe in Word öffnen** (Open exercise in Word). In Edge the download appears at the top right, click **Datei öffnen** (Open file). If Word shows a yellow "Protected View" bar, click **Enable Editing**. |
+| **2 What you need to do** | Work through the list. 🔊 reads each item aloud. |
+| **3 Save in Word** | Press **Ctrl + S**. Without saving, the changes are not in the file! |
+| **4 Hand in the file** | Drag the file into the dashed box **or** click the box and pick the file. It is in the **Downloads** folder and is called "*exercise title* - *first name*.docx". |
 
-Word darf dabei offen bleiben.
+Word may stay open.
 
-### Das Ergebnis
+### The result
 
-* Alles richtig: 🎉, Konfetti und Sterne. Dann **Nächste Aufgabe ▶**.
-* Noch nicht alles richtig: Jeder Punkt hat ✅ (richtig) oder 🔸 (noch nicht).
-  Darunter steht, was genau falsch ist, und wo man das in Word findet.
-  Unter **„Deine Datei“** sind die falschen Stellen **orange markiert**.
-* Dann: zurück zu Word (die Datei ist noch offen), verbessern, **Strg + S**, und
-  über **🔁 Verbessern und nochmal abgeben** wieder abgeben.
+* Everything correct: 🎉, confetti and stars. Then **Nächste Aufgabe ▶** (Next exercise).
+* Not everything correct yet: each item shows ✅ (correct) or 🔸 (not yet).
+  Below it, it says exactly what is wrong and where to find the function in Word.
+  Under **"Deine Datei"** (Your file) the wrong parts are **highlighted in orange**.
+* Then go back to Word (the file is still open), fix it, press **Ctrl + S** and hand it in again with
+  **🔁 Verbessern und nochmal abgeben** (Improve and hand in again).
 
-Man kann beliebig oft abgeben. Für die Sterne zählt der erste bestandene Versuch.
+Files can be handed in as often as needed. For the stars, the first passed attempt counts.
 
-### Hinweise, die beim Abgeben kommen können
+### Messages that may appear when handing in
 
-| Meldung | Bedeutung |
+| Message | Meaning |
 |---|---|
-| „In dieser Datei hat sich noch nichts verändert“ | Meistens wurde in Word nicht gespeichert. Strg + S, dann nochmal abgeben. |
-| „Diese Datei passt nicht zu dieser Aufgabe“ | Die Datei einer anderen Aufgabe wurde erwischt. Auf den Dateinamen achten. |
-| „Das ist eine versteckte Hilfsdatei von Word“ | Eine Datei mit `~$` am Anfang wurde gewählt. Die richtige Datei nehmen. |
-| „Das ist eine alte Word-Datei (.doc)“ | In Word mit „Speichern unter → Word-Dokument (.docx)“ speichern. |
-| „Die Seite war zu lange offen“ | Seite mit **F5** neu laden und nochmal abgeben. |
+| "In dieser Datei hat sich noch nichts verändert" (Nothing has changed in this file) | Usually the file was not saved in Word. Ctrl + S, then hand in again. |
+| "Diese Datei passt nicht zu dieser Aufgabe" (This file doesn't match this exercise) | The file of a different exercise was picked. Check the file name. |
+| "Das ist eine versteckte Hilfsdatei von Word" (This is a hidden Word helper file) | A file starting with `~$` was picked. Choose the real file. |
+| "Das ist eine alte Word-Datei (.doc)" (This is an old Word file) | In Word, use "Save As → Word Document (.docx)". |
+| "Die Seite war zu lange offen" (The page was open too long) | Reload the page with **F5** and hand in again. |
 
-### Hilfe holen
+### Getting help
 
-Unten auf jeder Aufgabenseite steht **🙋 Brauchst du Hilfe?** mit drei Stufen:
+At the bottom of every exercise page there is **🙋 Brauchst du Hilfe?** (Need help?) with three levels:
 
-1. **👀 So soll es aussehen**: eine Vorschau der fertigen Lösung
-2. **🧭 Wo finde ich das?**: der Weg in Word, z. B. *Start → Schriftart → Knopf F*
-3. **👣 Schritt für Schritt**: genaue Anleitung mit Tastenkürzel
+1. **👀 So soll es aussehen** (This is how it should look): a preview of the finished solution
+2. **🧭 Wo finde ich das?** (Where do I find it?): the path in Word, e.g. *Home → Font → button B*
+3. **👣 Schritt für Schritt** (Step by step): detailed instructions including keyboard shortcuts
 
-Hilfe holen ist erlaubt und erwünscht. Der Trainer sieht, welche Hilfe genutzt wurde.
+Using help is allowed and encouraged. The trainer can see which help was used.
 
-### Sterne und Stufen
+### Stars and levels
 
-| Sterne | Wann |
+| Stars | When |
 |---|---|
-| ★★★ | beim ersten Versuch geschafft, ohne Hilfe (nur die Vorschau angeschaut zählt nicht als Hilfe) |
-| ★★ | ohne Hilfe **oder** beim ersten Versuch geschafft |
-| ★ | geschafft |
+| ★★★ | passed on the first attempt without help (only looking at the preview does not count as help) |
+| ★★ | passed without help **or** on the first attempt |
+| ★ | passed |
 
-Die nächste Stufe wird frei, wenn **3 Aufgaben** der Stufe davor geschafft sind.
-Hat eine Stufe weniger als 3 Aufgaben, müssen alle geschafft sein.
+The next level unlocks once **3 exercises** of the previous level are passed.
+If a level has fewer than 3 exercises, all of them must be passed.
 
-## A6. Fortschritt ansehen (Trainer)
+## A6. Viewing progress (trainer)
 
-### 📊 Fortschritt
+### 📊 Fortschritt (Progress)
 
-Eine Tabelle mit allen Lernenden (Zeilen) und allen Aufgaben (Spalten):
+A table with all learners (rows) and all exercises (columns):
 
-* **✅★★** geschafft, mit Sternen
-* **60 %** versucht, bestes Ergebnis
-* **·** noch nicht versucht
-* **🔒** Stufe für diese Person noch nicht frei
+* **✅★★** passed, with stars
+* **60 %** attempted, best result
+* **·** not attempted yet
+* **🔒** level not unlocked for this person yet
 
-Fährt man mit der Maus über ein Feld, sieht man Versuche und genutzte Hilfe.
+Hovering over a cell shows the attempts and the help used.
 
-**⬇ Alle Versuche als Excel-Liste (CSV)** lädt eine Liste aller Versuche herunter
-(Name, Aufgabe, Zeit, Ergebnis, Hilfe, offene Punkte). Die Datei lässt sich direkt
-mit Excel öffnen.
+**⬇ Alle Versuche als Excel-Liste (CSV)** (All attempts as Excel list) downloads a list of all attempts
+(name, exercise, time, result, help, open items). The file opens directly in Excel.
 
-### Seite einer Person (Klick auf den Namen)
+### A learner's page (click on the name)
 
-* **Stand**: geschafft, Sterne, freie Stufe, Können nach Bereich
-* **Alle Versuche**: mit Zeitpunkt, Ergebnis, genutzter Hilfe und den offenen
-  Punkten. **Ansehen** zeigt die Rückmeldung und die markierte Datei. **Datei**
-  lädt die abgegebene Word-Datei herunter.
-* **Name und Bild ändern**, **Bild-Code ändern** (hebt auch eine Sperre auf)
-* **Stufe von Hand freischalten**: für Personen, die schon Erfahrung haben
-* **Ausblenden**: Die Person erscheint nicht mehr auf der Anmeldeseite, der
-  Fortschritt bleibt aber erhalten.
-* **Löschen**: entfernt die Person mit allen Versuchen und abgegebenen Dateien,
-  endgültig. Zum Bestätigen muss man „löschen“ eintippen.
+* **Stand** (Status): passed exercises, stars, unlocked level, skills by area
+* **Alle Versuche** (All attempts): with time, result, help used and open items. **Ansehen** (View)
+  shows the feedback and the highlighted file. **Datei** (File) downloads the submitted Word file.
+* **Change name and picture**, **change picture code** (this also removes a lock)
+* **Unlock a level manually**: for people who already have some experience
+* **Ausblenden** (Hide): the person no longer appears on the login page, but their progress is kept.
+* **Löschen** (Delete): permanently removes the person with all attempts and submitted files.
+  To confirm, you have to type "löschen".
 
-## A7. Neue Aufgaben erstellen (Trainer)
+## A7. Creating new exercises (trainer)
 
-Die Word-Werkstatt braucht pro Aufgabe nur **zwei Word-Dateien**:
+Word-Werkstatt needs only **two Word files** per exercise:
 
-* **Aufgabe.docx**: damit fangen die Lernenden an
-* **Lösung.docx**: so soll es am Ende aussehen
+* **Aufgabe.docx** (exercise): what the learners start with
+* **Lösung.docx** (solution): what it should look like at the end
 
-Das Programm vergleicht die beiden Dateien und macht aus jedem Unterschied einen
-Punkt auf der Liste „Das musst du machen“, zum Beispiel:
+The program compares both files and turns every difference into an item on the
+"Das musst du machen" (What you need to do) list, for example:
 
-* *Mach „Bello“ fett.*
-* *Stell bei „Einladung“ die Schriftgröße 20 ein.*
-* *Mach aus den Zeilen von „Brot“ bis „Käse“ eine Aufzählung mit Punkten.*
+* *Make "Bello" bold.*
+* *Set the font size of "Invitation" to 20.*
+* *Turn the lines from "Bread" to "Cheese" into a bulleted list.*
 
-Regeln muss man dafür keine schreiben.
+No rules need to be written.
 
-### Schritt für Schritt
+### Step by step
 
-1. Den Text in Word schreiben und als **Aufgabe.docx** speichern.
-2. **Genau diese Datei** in Word so bearbeiten, wie es am Ende richtig ist.
-   Dann mit **Datei → Speichern unter** als **Lösung.docx** speichern.
-3. Im Trainerbereich: **📝 Aufgaben → ➕ Neue Aufgabe hochladen**
-   * **Titel**: sehen die Lernenden, kurz und klar („Eine Einladung gestalten“)
-   * beide Dateien auswählen
-   * **Einleitung** (optional): 1–2 Sätze in einfacher Sprache, worum es geht
-   * **Stufe**: „automatisch schätzen“ oder selbst wählen
-4. Danach öffnet sich die Seite der Aufgabe. **Die Liste „Das ist zu tun“
-   kontrollieren** (siehe unten).
-5. Mit **Ausprobieren** testen (siehe unten).
+1. Write the text in Word and save it as **Aufgabe.docx**.
+2. Edit **exactly this file** in Word until it is correct. Then save it with
+   **File → Save As** as **Lösung.docx**.
+3. In the trainer area: **📝 Aufgaben → ➕ Neue Aufgabe hochladen** (Exercises → Upload new exercise)
+   * **Titel** (title): seen by the learners, short and clear ("Design an invitation")
+   * select both files
+   * **Einleitung** (introduction, optional): 1–2 sentences in plain language about what it is about
+   * **Stufe** (level): "automatisch schätzen" (estimate automatically) or choose yourself
+4. The exercise page opens. **Check the "Das ist zu tun" (To do) list** (see below).
+5. Test it with **Ausprobieren** (Try it out, see below).
 
-### Darauf kommt es an
+### What matters
 
-**1. Die Lösung immer aus der Aufgabe machen, nie neu tippen.**
-Jeder Unterschied wird zu einem Punkt auf der Liste – auch ein vergessener
-Punkt am Satzende oder ein Leerzeichen zu viel. Deshalb immer Aufgabe.docx öffnen,
-ändern und unter neuem Namen speichern.
+**1. Always make the solution from the exercise, never retype it.**
+Every difference becomes an item on the list, even a forgotten full stop or an extra space.
+So always open Aufgabe.docx, change it and save it under a new name.
 
-**2. Wenig auf einmal.**
-Eine gute Aufgabe übt eine Sache oder wenige. Lieber drei kleine Aufgaben als
-eine große. Ab etwa 8 Punkten wird es für viele zu viel.
+**2. Little at a time.**
+A good exercise practises one thing or a few. Three small exercises are better than one big one.
+From about 8 items it becomes too much for many learners.
 
-**3. Eindeutige Stellen wählen.**
-Soll „Bello“ fett werden und „Bello“ steht zweimal im Absatz, schreibt das
-Programm den Satz dazu („Mach „Bello“ in „Er heißt Bello.“ fett.“). Klarer ist,
-wenn das Wort nur einmal vorkommt.
+**3. Choose unique spots.**
+If "Bello" should become bold and "Bello" appears twice in the paragraph, the program adds the sentence
+("Make "Bello" in "His name is Bello." bold."). It is clearer if the word appears only once.
 
-**4. So arbeiten, wie die Lernenden arbeiten sollen.**
-* Überschriften über **Formatvorlagen** (Start → Formatvorlagen) machen nur dann,
-  wenn genau das geübt werden soll. Dann wird die Formatvorlage auch geprüft.
-  Eine Überschrift, die nur von Hand fett und groß gemacht wurde, zählt dann nicht.
-* Listen mit den Knöpfen **Aufzählungszeichen** bzw. **Nummerierung** machen.
-* Sonst zählt nur, wie der Text **am Ende aussieht**. Ob jemand Fett über den
-  Knopf, das Tastenkürzel oder eine Formatvorlage macht, ist egal.
+**4. Work the way the learners should work.**
+* Only create headings with **styles** (Home → Styles) if that is exactly what is being practised.
+  Then the style is checked as well, and a heading that was only made bold and large by hand does not count.
+* Create lists with the **Bullets** or **Numbering** buttons.
+* Otherwise only the **final look** of the text counts. Whether someone makes text bold with the button,
+  the shortcut or a style does not matter.
 
-**5. Klare Farben verwenden.**
-Farben werden nach Farbfamilie verglichen: Rot und Dunkelrot gelten beide als
-„rot“. Eine Aufgabe „hellblau statt blau“ funktioniert deshalb nicht. Am besten die
-Standardfarben in der unteren Reihe der Farbauswahl nehmen (Rot, Gelb, Grün,
-Blau …).
+**5. Use clear colours.**
+Colours are compared by colour family: red and dark red both count as "red". An exercise
+"light blue instead of blue" therefore does not work. Best use the standard colours in the bottom
+row of the colour picker (red, yellow, green, blue …).
 
-**6. Diese Dinge sind kein Fehler.**
-* zusätzliche oder fehlende **Leerzeilen**
-* kleine Abweichungen: Schriftgröße ±0,25 pt, Einzüge ±0,05 cm, Abstände ±1 pt,
-  Seitenränder ±0,1 cm
-* Groß-/Kleinschreibung beim **Namen** einer Schriftart
+**6. These things are not errors.**
+* extra or missing **empty lines**
+* small deviations: font size ±0.25 pt, indents ±0.05 cm, spacing ±1 pt, page margins ±0.1 cm
+* upper/lower case in the **name** of a font
 
-Aufgaben, die genau auf so etwas abzielen, funktionieren deshalb nicht.
+Exercises that target exactly these things will therefore not work.
 
-**7. Was geprüft werden kann.**
+**7. What can be checked.**
 
-| Bereich | Was geprüft wird |
+| Area | What is checked |
 |---|---|
-| Zeichen | Schriftart, Schriftgröße, fett, kursiv, unterstrichen (auch Art der Linie), durchgestrichen, Farbe, Textmarker, hoch-/tiefgestellt, Großbuchstaben, Kapitälchen |
-| Absätze | Formatvorlage, Ausrichtung, Einzug links/rechts/erste Zeile, Abstand vor/nach, Zeilenabstand, Aufzählung/Nummerierung, Listenebene |
-| Text | geänderte Wörter (Tippfehler), neue Zeilen, gelöschte Zeilen |
-| Seite | Hoch-/Querformat, Seitenränder, Spalten, Seitenumbrüche |
-| Kopf/Fuß | Text in Kopf- und Fußzeile, Seitenzahl |
-| Tabellen | Anzahl Zeilen × Spalten, Text in den Zellen |
-| Bilder | Anzahl der Bilder |
+| Characters | font, font size, bold, italic, underline (incl. line style), strikethrough, colour, highlight, superscript/subscript, all caps, small caps |
+| Paragraphs | style, alignment, left/right/first-line indent, spacing before/after, line spacing, bullets/numbering, list level |
+| Text | changed words (typos), new lines, deleted lines |
+| Page | portrait/landscape, margins, columns, page breaks |
+| Header/footer | text in header and footer, page number |
+| Tables | number of rows × columns, text in the cells |
+| Pictures | number of pictures |
 
-**8. Was (noch) nicht geprüft wird.**
-Rahmen und Schattierung, Tabellen-Design und Zellfarben, Größe und Position von
-Bildern, Textfelder und Formen, Hyperlinks, Kommentare, Inhaltsverzeichnis,
-Tabstopps, Zeichenabstand, andere Felder als die Seitenzahl. Bei mehreren
-Abschnitten zählt nur die Seiteneinrichtung des ersten Abschnitts. Solche Dinge
-können Teil einer Aufgabe sein, sie werden nur nicht kontrolliert.
+**8. What is not checked (yet).**
+Borders and shading, table design and cell colours, size and position of pictures, text boxes and
+shapes, hyperlinks, comments, table of contents, tab stops, character spacing, fields other than the
+page number. With several sections, only the page setup of the first section counts. These things can
+be part of an exercise, they are just not checked.
 
-### Die Liste „Das ist zu tun“ kontrollieren
+### Checking the "Das ist zu tun" list
 
-Auf der Seite der Aufgabe steht jeder gefundene Unterschied als Punkt mit Haken.
+On the exercise page, every difference found is listed as an item with a checkbox.
 
-* **Haken weg** = dieser Punkt wird nicht geprüft und nicht angezeigt. So entfernt
-  man Unterschiede, die versehentlich entstanden sind.
-* Der letzte Punkt **„Der Rest bleibt genau so, wie er war“** prüft, dass sonst
-  nichts verändert wurde. So fällt auf, wenn jemand den ganzen Satz fett macht
-  statt nur ein Wort, oder wenn ein Tippfehler dazukommt. **Normalerweise
-  eingeschaltet lassen.**
-* Steht ein Punkt in der Liste, der so nicht gewollt war, ist meist die
-  Lösung-Datei nicht ganz richtig. Dann besser die Lösung korrigieren und unter
-  **Dateien ersetzen** neu hochladen.
-* Darunter: **Titel, Einleitung, Stufe** und **Sichtbar für Lernende** ändern.
-  Nicht vergessen, auf **Speichern** zu klicken.
+* **Untick** = this item is neither checked nor shown. Use this to remove differences that were created by accident.
+* The last item **"Der Rest bleibt genau so, wie er war"** (Everything else stays exactly as it was)
+  checks that nothing else was changed. This catches someone making the whole sentence bold instead of
+  one word, or adding a typo. **Normally leave it switched on.**
+* If an item appears that was not intended, the solution file is usually not quite right. Then it is
+  better to fix the solution and upload it again under **Dateien ersetzen** (Replace files).
+* Below: change **title, introduction, level** and **Sichtbar für Lernende** (visible to learners).
+  Don't forget to click **Speichern** (Save).
 
-### Ausprobieren
+### Trying it out
 
-Unter **Ausprobieren** lädt man eine bearbeitete Datei hoch und sieht, welche
-Rückmeldung die Lernenden bekämen. Es wird nichts gespeichert. Empfehlung:
+Under **Ausprobieren** you upload an edited file and see the feedback the learners would get.
+Nothing is saved. Recommendation:
 
-1. einmal die **Lösung** hochladen → muss **100 %** ergeben
-2. einmal eine **absichtlich falsche** Datei hochladen → sind die Meldungen
-   verständlich?
+1. upload the **solution** once → must give **100 %**
+2. upload a **deliberately wrong** file once → are the messages understandable?
 
-Weiter unten zeigt die Seite **Aufgabe** und **Lösung** nebeneinander als Vorschau.
-Die Vorschau ist vereinfacht und sieht nicht exakt wie Word aus.
+Further down, the page shows **exercise** and **solution** side by side as a preview.
+The preview is simplified and does not look exactly like Word.
 
-### Aufgaben ändern, abschalten, löschen
+### Changing, disabling, deleting exercises
 
-* **Dateien ersetzen** (nur eigene Aufgaben): Die Prüfpunkte werden neu berechnet,
-  abgeschaltete Punkte sind danach wieder eingeschaltet. Bisherige Versuche bleiben.
-* **Abschalten** (Sichtbar für Lernende: nein): Die Aufgabe verschwindet für die
-  Lernenden, der Fortschritt bleibt.
-* **Löschen** (nur eigene Aufgaben): Der Ordner wandert in `daten/papierkorb`.
-* **Standardaufgaben** kann man nicht ändern oder löschen, nur abschalten. Für
-  eine eigene Variante: Aufgabe.docx und Lösung.docx herunterladen (Links oben
-  auf der Seite), anpassen und als neue Aufgabe hochladen.
+* **Dateien ersetzen** (Replace files, own exercises only): the check items are recalculated, items that
+  were switched off are switched on again. Existing attempts are kept.
+* **Disable** (Sichtbar für Lernende: nein): the exercise disappears for learners, progress is kept.
+* **Löschen** (Delete, own exercises only): the folder is moved to `daten/papierkorb` (recycle bin).
+* **Built-in exercises** cannot be changed or deleted, only disabled. For your own variant: download
+  Aufgabe.docx and Lösung.docx (links at the top of the page), adapt them and upload them as a new exercise.
 
-Achtung: Wer Aufgaben abschaltet, ändert auch, wie viele Aufgaben eine Stufe hat.
-Das beeinflusst, wann die nächste Stufe frei wird.
+Note: disabling exercises also changes how many exercises a level has. This affects when the next level unlocks.
 
-### Viele Aufgaben auf einmal: Ordner kopieren
+### Many exercises at once: copy folders
 
-Statt hochzuladen kann man einen Ordner direkt nach `daten\aufgaben\` kopieren.
-Darin:
+Instead of uploading, you can copy a folder directly into `daten\aufgaben\`. It contains:
 
-* eine Datei, deren Name mit **Aufgabe** beginnt (z. B. `Aufgabe.docx`)
-* eine Datei, deren Name mit **Lösung** oder **Loesung** beginnt
-* optional eine **`aufgabe.json`**:
+* a file whose name starts with **Aufgabe** (e.g. `Aufgabe.docx`)
+* a file whose name starts with **Lösung** or **Loesung**
+* optionally an **`aufgabe.json`**:
   ```json
   {
     "id": "brief-einladung",
@@ -348,81 +330,80 @@ Darin:
     "reihenfolge": 10
   }
   ```
+  (`titel` = title, `stufe` = level, `anleitung` = introduction for learners, `reihenfolge` = sort order)
 
-Die Aufgabe erscheint nach wenigen Sekunden. Ordner, deren Name mit `_` beginnt,
-werden übersprungen.
+The exercise appears after a few seconds. Folders whose names start with `_` are skipped.
 
-**Wichtig:** Ohne `"id"` wird der Ordnername als Kennung verwendet. Wird so ein
-Ordner später umbenannt, hängen die bisherigen Versuche nicht mehr an der Aufgabe.
-Deshalb immer eine `"id"` eintragen oder den Ordner nicht mehr umbenennen.
+**Important:** Without `"id"` the folder name is used as the identifier. If such a folder is renamed
+later, the existing attempts are no longer linked to the exercise. So always set an `"id"`, or never
+rename the folder.
 
-## A8. Mitgelieferte Aufgaben
+## A8. Built-in exercises
 
-24 Standardaufgaben in 5 Stufen:
+24 built-in exercises in 5 levels:
 
-| Stufe | Inhalt |
+| Level | Content |
 |---|---|
-| 1 | fett, kursiv, unterstreichen, Schriftgröße, zentrieren |
-| 2 | Schriftart, Farbe, Textmarker, rechtsbündig, Tippfehler verbessern, fett + kursiv |
-| 3 | Aufzählung, Nummerierung, Überschriften mit Formatvorlagen, Zeilenabstand + Blocksatz, Überschrift gestalten, hoch-/tiefgestellt |
-| 4 | Tabelle einfügen, Querformat + Seitenränder, Kopfzeile + Seitenzahl, Einzüge |
-| 5 | Bewerbung gestalten, Plakat gestalten, zweiseitiger Text mit Seitenumbruch |
+| 1 | bold, italic, underline, font size, centre |
+| 2 | font, colour, highlight, right-align, fix typos, bold + italic |
+| 3 | bullets, numbering, headings with styles, line spacing + justify, design a heading, superscript/subscript |
+| 4 | insert a table, landscape + margins, header + page number, indents |
+| 5 | design a job application, design a poster, two-page text with page break |
 
 ---
 
-# Teil B – Wartung und Erweiterung
+# Part B – Maintenance and development
 
-## B1. Aufbau
+## B1. Architecture
 
-* **Python-Webanwendung** (Flask), ausgeliefert über den Server `waitress`
-* **SQLite-Datenbank** für Lernende, Versuche und Einstellungen: eine einzige Datei
-  und kein Datenbankserver
-* Word-Dateien werden mit der Python-Standardbibliothek gelesen (zip + XML).
-  Word muss auf dem Server-PC **nicht** installiert sein.
-* Oberfläche: HTML-Vorlagen (Jinja), eine CSS- und eine JavaScript-Datei,
-  ohne Build-Schritt
+* **Python web application** (Flask), served by `waitress`
+* **SQLite database** for learners, attempts and settings: a single file, no database server
+* Word files are read with the Python standard library only (zip + XML).
+  Word does **not** need to be installed on the server PC.
+* User interface: HTML templates (Jinja), one CSS file and one JavaScript file, no build step
 
-### Ordner
+### Folders
 
 ```
 WordWerkstatt/
-├─ start.bat              Start unter Windows (richtet beim ersten Mal .venv ein)
-├─ starten.py             eigentlicher Start (Port, Datenordner)
-├─ requirements.txt       benötigte Pakete (flask, waitress)
+├─ start.bat              Windows launcher (sets up .venv on first run)
+├─ starten.py             actual entry point (port, data folder)
+├─ requirements.txt       required packages (flask, waitress)
 ├─ Dockerfile, docker-compose.yml
-├─ werkstatt/             Programmcode (siehe B7)
-│  └─ vorlage/            Teile einer echten Word-365-Datei (für Standardaufgaben)
-├─ standardaufgaben/      24 mitgelieferte Aufgaben (werden erzeugt, siehe B8)
-├─ templates/             HTML-Seiten
+├─ werkstatt/             program code (see B7)
+│  └─ vorlage/            parts of a real Word 365 file (for the built-in exercises)
+├─ standardaufgaben/      24 built-in exercises (generated, see B8)
+├─ templates/             HTML pages
 ├─ static/                style.css, app.js
-├─ tests/                 automatische Tests
-├─ .venv/                 Python-Umgebung (von start.bat angelegt, kann gelöscht werden)
-└─ daten/                 ALLE Nutzdaten – siehe B3
+├─ tests/                 automated tests
+├─ .venv/                 Python environment (created by start.bat, can be deleted)
+└─ daten/                 ALL user data – see B3 (not in the repository)
 ```
 
 ## B2. Installation
 
 ### Windows
 
-1. **Python 3.10 oder neuer** von https://www.python.org/downloads/ installieren.
-   Im ersten Fenster **„Add python.exe to PATH“** anhaken.
-2. Den Ordner `WordWerkstatt` auf den Server-PC kopieren, z. B. nach
-   `C:\WordWerkstatt`. Am besten nicht auf den Desktop oder in einen
-   OneDrive-Ordner, weil OneDrive die Datenbank beim Synchronisieren stören kann.
-3. `start.bat` doppelklicken. Beim ersten Mal wird `.venv` angelegt und
-   `flask`/`waitress` aus dem Internet geladen.
+1. Install **Python 3.10 or newer** from https://www.python.org/downloads/.
+   In the first installer window, tick **"Add python.exe to PATH"**.
+2. Copy the `WordWerkstatt` folder to the server PC, e.g. to `C:\WordWerkstatt`.
+   Preferably not on the desktop or in a OneDrive folder, because OneDrive syncing can interfere with the database.
+3. Double-click `start.bat`. On the first run, `.venv` is created and `flask`/`waitress` are downloaded.
 
-Anderer Port: `start.bat --port 9000`
-Anderer Datenordner: `start.bat --daten D:\WW-Daten`
+Different port: `start.bat --port 9000`
+Different data folder: `start.bat --daten D:\WW-Daten`
 
-### Linux mit Docker
+### Linux with Docker
 
 ```bash
-docker compose up -d --build      # Port 8080, Daten in ./daten
-docker compose logs -f            # Ausgaben ansehen
+docker compose up -d --build      # port 8080, data in ./daten
+docker compose logs -f            # view output
 ```
 
-### Ohne Skript (z. B. zum Entwickeln)
+In `docker-compose.yml`, set `WORDWERKSTATT_ADRESSE` to the address the learner PCs should use
+(e.g. `http://192.168.1.20:8080`). Inside a container the program cannot detect this address by itself.
+
+### Without the script (e.g. for development)
 
 ```bash
 python -m venv .venv
@@ -430,198 +411,189 @@ python -m venv .venv
 .venv/bin/python starten.py --port 8080 --daten ./daten
 ```
 
-Statt `--daten` und `--port` gehen auch die Umgebungsvariablen
-`WORDWERKSTATT_DATEN` und `PORT`.
+Instead of `--daten` and `--port` you can also use the environment variables
+`WORDWERKSTATT_DATEN` and `PORT`.
 
-## B3. Daten und Sicherung
+## B3. Data and backups
 
-Alle Nutzdaten liegen im Ordner **`daten/`**:
+All user data is stored in the **`daten/`** folder:
 
-| Was | Wo |
+| What | Where |
 |---|---|
-| Lernende, Versuche, Hilfe-Nutzung, Aufgaben-Einstellungen, Trainer-Passwort | `daten/lernstand.db` (+ `lernstand.db-wal`, `lernstand.db-shm`) |
-| abgegebene Word-Dateien | `daten/abgaben/<Personen-Nr>/<Aufgaben-Id>/<Zeitpunkt>.docx` |
-| eigene Aufgaben | `daten/aufgaben/<Ordner>/` |
-| gelöschte Aufgaben | `daten/papierkorb/` |
+| learners, attempts, help usage, exercise settings, trainer password | `daten/lernstand.db` (+ `lernstand.db-wal`, `lernstand.db-shm`) |
+| submitted Word files | `daten/abgaben/<learner-no>/<exercise-id>/<timestamp>.docx` |
+| own exercises | `daten/aufgaben/<folder>/` |
+| deleted exercises | `daten/papierkorb/` |
 
-### Sicherung
+### Backup
 
-* **Den ganzen Ordner `daten` kopieren**, am besten wenn die Word-Werkstatt
-  beendet ist (Fenster geschlossen). Läuft sie, unbedingt alle drei
-  `lernstand.db*`-Dateien mitkopieren.
-* Empfehlung: wöchentlich, und immer vor einem Update.
-* **Wiederherstellen**: Word-Werkstatt beenden, `daten` durch die Sicherung
-  ersetzen, neu starten.
+* **Copy the whole `daten` folder**, ideally while Word-Werkstatt is stopped (window closed).
+  If it is running, make sure to copy all three `lernstand.db*` files.
+* Recommendation: weekly, and always before an update.
+* **Restore**: stop Word-Werkstatt, replace `daten` with the backup, start again.
 
-### Datenschutz
+### Privacy
 
-* Gespeichert werden Vorname, Bild, Bild-Code, alle Versuche und die abgegebenen
-  Dateien. Die Daten verlassen den Server-PC nicht.
-* Der **Bild-Code** steht lesbar in der Datenbank. Der Trainer soll ihn nachschauen
-  können. Er schützt vor Verwechslungen am gemeinsamen PC, nicht vor Angriffen.
-* Die Word-Werkstatt ist **nur für das interne Netz** gedacht und darf nicht ins
-  Internet gestellt werden (keine Portweiterleitung im Router).
-* Wenn eine Person die Einrichtung verlässt: im Trainerbereich **löschen**. Das
-  entfernt auch ihre Dateien in `daten/abgaben`.
+* Stored data: first name, picture, picture code, all attempts and the submitted files.
+  The data never leaves the server PC.
+* The **picture code** is stored in readable form in the database, so the trainer can look it up.
+  It prevents mix-ups on shared PCs, it does not protect against attacks.
+* Word-Werkstatt is meant **for the internal network only** and must not be exposed to the internet
+  (no port forwarding on the router).
+* When a person leaves the organisation: **delete** them in the trainer area. This also removes their
+  files in `daten/abgaben`.
 
-## B4. Dauerbetrieb: feste Adresse, Autostart
+## B4. Permanent operation: fixed address, autostart
 
-**Feste Adresse:** Damit die Favoriten auf den Schüler-PCs stimmen, sollte der
-Server-PC immer dieselbe IP-Adresse haben. Am einfachsten im Router eine
-„DHCP-Reservierung“ für den Server-PC einrichten.
+**Fixed address:** so that the favourites on the learner PCs keep working, the server PC should always
+have the same IP address. The easiest way is a "DHCP reservation" for the server PC on the router.
 
-**Autostart unter Windows:**
-* Einfach: Verknüpfung zu `start.bat` in den Autostart-Ordner legen
-  (Windows-Taste + R → `shell:startup` → Verknüpfung hineinziehen). Startet,
-  sobald sich jemand am Server-PC anmeldet.
-* Ohne Anmeldung: in der **Aufgabenplanung** eine Aufgabe „Beim Systemstart“
-  anlegen, die `C:\WordWerkstatt\.venv\Scripts\python.exe` mit dem Argument
-  `C:\WordWerkstatt\starten.py` startet (Starten in: `C:\WordWerkstatt`).
+**Autostart on Windows:**
+* Simple: put a shortcut to `start.bat` into the startup folder
+  (Windows key + R → `shell:startup` → drag the shortcut in). Starts as soon as someone logs in on the server PC.
+* Without login: create a task "At system startup" in the **Task Scheduler** that runs
+  `C:\WordWerkstatt\.venv\Scripts\python.exe` with the argument `C:\WordWerkstatt\starten.py`
+  (Start in: `C:\WordWerkstatt`).
 
-**Docker:** `restart: unless-stopped` ist schon eingestellt.
+**Docker:** `restart: unless-stopped` is already set.
 
-## B5. Update einspielen
+## B5. Installing an update
 
-1. Word-Werkstatt beenden.
-2. **`daten` sichern** (B3).
-3. Alle Programmdateien durch die neue Version ersetzen, **außer `daten/`**.
-   Bei der Einrichtung mit `start.bat` außerdem `.venv/` löschen. Dann werden
-   beim nächsten Start auch neue Pakete installiert.
-4. Starten. Datenbank, Abgaben und eigene Aufgaben in `daten/` werden weiter verwendet.
+1. Stop Word-Werkstatt.
+2. **Back up `daten`** (B3).
+3. Replace all program files with the new version, **except `daten/`**.
+   If you use `start.bat`, also delete `.venv/`, so new packages are installed on the next start.
+4. Start. Database, submissions and own exercises in `daten/` are used as before.
 
-## B6. Fehlersuche
+## B6. Troubleshooting
 
-| Problem | Lösung |
+| Problem | Solution |
 |---|---|
-| Schüler-PCs erreichen die Seite nicht | Läuft das Fenster? Stimmt die Adresse (sie kann sich nach einem Neustart ändern)? Windows-Firewall: Python für „Private Netzwerke“ erlauben. Ist das Netzwerk in Windows als „Öffentlich“ eingestellt, auf „Privat“ stellen. |
-| „Python ist nicht installiert“ | Python installieren, „Add python.exe to PATH“ anhaken, PC neu anmelden. |
-| „Die Einrichtung hat nicht geklappt“ | Internet prüfen, Ordner `.venv` löschen, nochmal starten. |
-| Fenster geht sofort zu oder Fehler „address already in use“ | Port ist belegt (läuft die Word-Werkstatt schon?). Sonst `start.bat --port 8081`. |
-| Trainer-Passwort vergessen | Word-Werkstatt beenden, im Ordner `WordWerkstatt` eine Eingabeaufforderung öffnen und ausführen: `.venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect('daten/lernstand.db'); c.execute('DELETE FROM einstellungen WHERE schluessel=?', ('trainer_hash',)); c.commit()"`. Beim nächsten Aufruf von `/trainer` wird ein neues Passwort festgelegt. |
-| Person ist gesperrt (zu oft falscher Code) | 1 Minute warten oder im Trainerbereich einen neuen Bild-Code speichern. |
-| Eine Aufgabe zeigt „⚠ Datei kann nicht gelesen werden“ | Die Datei ist beschädigt oder keine .docx. In Word öffnen, als .docx neu speichern, ersetzen. |
-| „Aufgabe und Lösung sind gleich“ | In der Lösung fehlt die Änderung oder sie wurde nicht gespeichert. |
-| Fehlermeldungen allgemein | Stehen im schwarzen Fenster des Servers. Eine eigene Protokolldatei gibt es nicht. |
+| Learner PCs cannot reach the page | Is the window running? Is the address correct (it can change after a restart)? Windows Firewall: allow Python for "Private networks". If the network is set to "Public" in Windows, change it to "Private". |
+| "Python ist nicht installiert" (Python is not installed) | Install Python, tick "Add python.exe to PATH", log in to Windows again. |
+| "Die Einrichtung hat nicht geklappt" (Setup failed) | Check the internet connection, delete the `.venv` folder, start again. |
+| Window closes immediately or "address already in use" | The port is in use (is Word-Werkstatt already running?). Otherwise `start.bat --port 8081`. |
+| Trainer password forgotten | Stop Word-Werkstatt, open a command prompt in the `WordWerkstatt` folder and run: `.venv\Scripts\python.exe -c "import sqlite3; c=sqlite3.connect('daten/lernstand.db'); c.execute('DELETE FROM einstellungen WHERE schluessel=?', ('trainer_hash',)); c.commit()"`. The next visit to `/trainer` asks for a new password. |
+| Learner is locked (too many wrong codes) | Wait 1 minute or save a new picture code in the trainer area. |
+| An exercise shows "⚠ Datei kann nicht gelesen werden" (file cannot be read) | The file is damaged or not a .docx. Open it in Word, save it again as .docx, replace it. |
+| "Aufgabe und Lösung sind gleich" (exercise and solution are identical) | The change is missing in the solution or was not saved. |
+| Error messages in general | They appear in the server's black console window. There is no separate log file. |
 
-Alle Aufgabeneinstellungen zurücksetzen (Titel, Stufe, abgeschaltete Punkte) für
-eine Aufgabe: in der Datenbank die Zeile in `aufgaben_einstellungen` mit der
-Aufgaben-Id löschen.
+To reset all settings of one exercise (title, level, disabled items): delete the row with that
+exercise id from the `aufgaben_einstellungen` table in the database.
 
-## B7. Programmcode
+## B7. Program code
 
-| Datei | Aufgabe |
+Code identifiers and comments are in German. Overview:
+
+| File | Purpose |
 |---|---|
-| `werkstatt/docx_model.py` | Liest eine .docx und ermittelt die **wirksame Formatierung** jedes Zeichens und Absatzes (Kaskade: Dokument-Standard → Absatz-Formatvorlage mit `basedOn`-Kette → Listenebene → Zeichen-Formatvorlage → Direktformatierung, inkl. Design-Schriften). Dazu Tabellen, Abschnitte, Kopf/Fuß, Felder, Bilder. |
-| `werkstatt/vergleich.py` | `ableiten(aufgabe, loesung)` macht aus den Unterschieden die Prüfpunkte. `pruefen(pruefpunkte, loesung, abgabe)` prüft eine Abgabe, inkl. Prüfpunkt „Rest“. Toleranzen in `gleich()`. |
-| `werkstatt/hilfen.py` | **Alle Texte** für Lernende: Aufgabensätze, Zustände, Hilfen (Weg in Word, Schritte, Tastenkürzel), Kategorien, Lob. |
-| `werkstatt/aufgaben.py` | Katalog: liest Aufgabenordner, wendet Trainer-Einstellungen an, legt neue Aufgaben an. |
-| `werkstatt/lernstand.py` | Datenbank: Lernende, Anmeldung, Versuche, Hilfe, Stufen-Freischaltung, Sterne, Können. |
-| `werkstatt/vorschau.py` | Zeigt ein Dokument vereinfacht als HTML (mit Markierungen). |
-| `werkstatt/app.py` | Alle Seiten und Abläufe (Flask). |
-| `werkstatt/docx_bauer.py` | Erzeugt .docx-Dateien aus einer kurzen Beschreibung (für Standardaufgaben und Tests). |
-| `werkstatt/standardaufgaben.py` | Die 24 Standardaufgaben. |
+| `werkstatt/docx_model.py` | Reads a .docx and determines the **effective formatting** of every character and paragraph (cascade: document defaults → paragraph style with `basedOn` chain → list level → character style → direct formatting, incl. theme fonts). Also tables, sections, header/footer, fields, pictures. |
+| `werkstatt/vergleich.py` | `ableiten(aufgabe, loesung)` ("derive") turns the differences into check items. `pruefen(pruefpunkte, loesung, abgabe)` ("check") evaluates a submission, incl. the "rest" item. Tolerances in `gleich()`. |
+| `werkstatt/hilfen.py` | **All texts** for learners: task sentences, states, help (path in Word, steps, shortcuts), categories, praise. |
+| `werkstatt/aufgaben.py` | Catalogue: reads exercise folders, applies trainer settings, creates new exercises. |
+| `werkstatt/lernstand.py` | Database: learners, login, attempts, help, level unlocking, stars, skills. |
+| `werkstatt/vorschau.py` | Renders a document as simplified HTML (with highlights). |
+| `werkstatt/app.py` | All pages and flows (Flask). |
+| `werkstatt/docx_bauer.py` | Builds .docx files from a short description (for built-in exercises and tests). |
+| `werkstatt/standardaufgaben.py` | The 24 built-in exercises. |
 
-### Wie die Prüfung funktioniert
+### How the checking works
 
-1. Absätze von Aufgabe und Lösung werden über ihren Text einander zugeordnet
-   (`difflib`). Leere Absätze werden ignoriert.
-2. Innerhalb zugeordneter Absätze werden die Zeichen zugeordnet.
-3. Jede Eigenschaft, die sich unterscheidet, wird ein Prüfpunkt. Benachbarte
-   Zeichen und Absätze mit derselben Änderung werden zusammengefasst.
-4. Folgen einer geänderten Formatvorlage (z. B. Schriftgröße der Überschrift)
-   werden nicht extra gefordert. Dasselbe gilt für Einzüge einer neuen Liste.
-5. Beim Prüfen wird die Abgabe genauso der Lösung zugeordnet. Jeder Prüfpunkt
-   wird einzeln bewertet. Der Punkt „Rest“ vergleicht alles Übrige mit der Lösung.
-6. Ergebnis: Punkte = Anteil richtiger Prüfpunkte, bestanden = alle richtig.
+1. Paragraphs of exercise and solution are matched by their text (`difflib`). Empty paragraphs are ignored.
+2. Within matched paragraphs, the characters are matched.
+3. Every property that differs becomes a check item. Neighbouring characters and paragraphs with the
+   same change are merged.
+4. Side effects of a changed style (e.g. the font size of a heading) are not required separately.
+   The same applies to the indents of a new list.
+5. When checking, the submission is matched to the solution in the same way. Each check item is
+   evaluated on its own. The "rest" item compares everything else with the solution.
+6. Result: score = share of correct check items, passed = all correct.
 
-Die Prüfpunkte werden beim Laden der Aufgabe berechnet und im Speicher gehalten.
-In der Datenbank stehen nur die Trainer-Einstellungen (welche Punkte aus sind).
+The check items are calculated when an exercise is loaded and kept in memory. The database only
+stores the trainer settings (which items are switched off).
 
-### Datenbank (`lernstand.db`)
+### Database (`lernstand.db`)
 
-| Tabelle | Inhalt |
+| Table | Content |
 |---|---|
-| `lernende` | id, name, bild, code (z. B. `1-4-7`), stufe_manuell, aktiv, Sperre |
-| `versuche` | Person, Aufgaben-Id, Zeit, Punkte, bestanden, Hilfe-Stufe, Ergebnis (JSON), Dateipfad |
-| `hilfe_nutzung` | höchste genutzte Hilfe-Stufe je Person und Aufgabe |
-| `aufgaben_einstellungen` | Trainer-Einstellungen je Aufgabe (JSON: titel, stufe, anleitung, aktiv, aus) |
-| `einstellungen` | Trainer-Passwort (Hash), Sitzungsschlüssel |
+| `lernende` (learners) | id, name, picture, code (e.g. `1-4-7`), manual level, active, lock |
+| `versuche` (attempts) | learner, exercise id, time, score, passed, help level, result (JSON), file path |
+| `hilfe_nutzung` (help usage) | highest help level used per learner and exercise |
+| `aufgaben_einstellungen` (exercise settings) | trainer settings per exercise (JSON: titel, stufe, anleitung, aktiv, aus) |
+| `einstellungen` (settings) | trainer password (hash), session key |
 
-**Wichtig:** Versuche hängen an der **Aufgaben-Id**. Die Id einer Aufgabe darf
-sich nie ändern (Standardaufgaben: `std-01-fett` usw.).
+**Important:** attempts are linked to the **exercise id**. The id of an exercise must never change
+(built-in exercises: `std-01-fett` etc.).
 
-## B8. Häufige Anpassungen
+## B8. Common customisations
 
-### Einstellungen im Code
+### Settings in the code
 
-| Was | Wo |
+| What | Where |
 |---|---|
-| Aufgaben bis zur nächsten Stufe (3) | `lernstand.py` → `FREISCHALTEN_AB` |
-| Sperre nach falschen Codes (5×, 1 min) | `lernstand.py` → `SPERRE_NACH`, `SPERRE_MINUTEN` |
-| Bilder für den Code, Avatare | `lernstand.py` → `CODE_BILDER`, `CODE_NAMEN`, `AVATARE`. Achtung: Wer die Reihenfolge der Code-Bilder ändert, macht alle bisherigen Codes ungültig. |
-| Sterne-Regel | `lernstand.py` → `Lernstand.stand()` |
-| Auto-Abmeldung (45 min / 3 h), max. Dateigröße (20 MB) | `app.py` → `LERNENDE_ABMELDEN_NACH`, `TRAINER_ABMELDEN_NACH`, `MAX_DATEI` |
-| Toleranzen (Größe, Einzug, Farbe …) | `vergleich.py` → `gleich()` |
-| Texte, Hilfen, Tastenkürzel, Lob | `hilfen.py` |
-| Kategorien und ihre Grundschwierigkeit | `hilfen.py` → `KATEGORIEN` |
-| automatische Stufen-Schätzung | `vergleich.py` → `stufe_schaetzen()` |
-| Aussehen | `static/style.css`, `templates/` |
+| exercises needed for the next level (3) | `lernstand.py` → `FREISCHALTEN_AB` |
+| lock after wrong codes (5×, 1 min) | `lernstand.py` → `SPERRE_NACH`, `SPERRE_MINUTEN` |
+| pictures for the code, avatars | `lernstand.py` → `CODE_BILDER`, `CODE_NAMEN`, `AVATARE`. Caution: changing the order of the code pictures invalidates all existing codes. |
+| star rules | `lernstand.py` → `Lernstand.stand()` |
+| auto logout (45 min / 3 h), max. file size (20 MB) | `app.py` → `LERNENDE_ABMELDEN_NACH`, `TRAINER_ABMELDEN_NACH`, `MAX_DATEI` |
+| tolerances (size, indent, colour …) | `vergleich.py` → `gleich()` |
+| texts, help, shortcuts, praise | `hilfen.py` |
+| categories and their base difficulty | `hilfen.py` → `KATEGORIEN` |
+| automatic level estimate | `vergleich.py` → `stufe_schaetzen()` |
+| look and feel | `static/style.css`, `templates/` |
 
-Nach jeder Änderung: Tests laufen lassen (B9) und Word-Werkstatt neu starten.
+After every change: run the tests (B9) and restart Word-Werkstatt.
 
-### Neue Standardaufgabe
+### New built-in exercise
 
-In `werkstatt/standardaufgaben.py` eine Aufgabe ergänzen:
+Add an exercise in `werkstatt/standardaufgaben.py`:
 
 ```python
 aufgabe(25, "einladung", "Eine Einladung gestalten", 3,
         "Einleitung für die Lernenden.",
-        Doc([P("Einladung"), P("Am Samstag feiern wir.")]),                       # Aufgabe
+        Doc([P("Einladung"), P("Am Samstag feiern wir.")]),                       # exercise
         Doc([P("Einladung", ausrichtung="center", fmt={"fett": True, "groesse": 20}),
-             P("Am Samstag feiern wir.")]))                                     # Lösung
+             P("Am Samstag feiern wir.")]))                                     # solution
 ```
 
-Möglichkeiten von `P(...)`: `stil="berschrift1"`, `ausrichtung="center|right|both"`,
+Options for `P(...)`: `stil="berschrift1"`, `ausrichtung="center|right|both"`,
 `liste="punkte|zahlen"`, `ebene`, `zeilenabstand=1.5`, `abstand_vor`/`abstand_nach`
-(pt), `einzug_links`/`einzug_erste` (Twips, 567 = 1 cm), `seitenumbruch_davor=True`,
-`fmt={...}` für den ganzen Absatz oder Text-Stücke als Liste
+(pt), `einzug_links`/`einzug_erste` (twips, 567 = 1 cm), `seitenumbruch_davor=True`,
+`fmt={...}` for the whole paragraph, or text runs as a list
 `[("normal ", {}), ("fett", {"fett": True})]`.
-`Doc(...)` kann zusätzlich `kopf`, `fuss`, `fuss_seitenzahl`, `quer`,
-`raender=(oben, unten, links, rechts)` und `spalten`. Tabellen: `Tabelle([["A", "B"], ["", ""]])`.
+`Doc(...)` additionally accepts `kopf`, `fuss`, `fuss_seitenzahl`, `quer`,
+`raender=(top, bottom, left, right)` and `spalten`. Tables: `Tabelle([["A", "B"], ["", ""]])`.
 
-Dann erzeugen und testen:
+Then generate and test:
 
 ```bash
 python -m werkstatt.standardaufgaben
 python -m pytest tests
 ```
 
-Nummer und Schlüssel ergeben die Id (`std-25-einladung`). Bestehende Ids nie
-umbenennen.
+Number and key make up the id (`std-25-einladung`). Never rename existing ids.
 
-### Neue Eigenschaft prüfen (z. B. Zeichenabstand)
+### Checking a new property (e.g. character spacing)
 
-1. **`docx_model.py`**: Name in `ZEICHEN_EIGENSCHAFTEN` bzw. `ABSATZ_EIGENSCHAFTEN`
-   und Standardwert in `STANDARD_ZEICHEN` bzw. `STANDARD_ABSATZ` eintragen.
-   Das XML-Element in `rpr_anwenden()` bzw. `ppr_anwenden()` auslesen.
-2. **`vergleich.py`**: falls nötig eine Toleranz in `gleich()`. Ableiten, Prüfen
-   und „Rest“ laufen automatisch über alle Eigenschaften.
-3. **`hilfen.py`**: Eintrag in `EIGENSCHAFT_KATEGORIE`, Text in `zustand()` und
-   `aufgabe_text()`, Hilfe in `HILFE`.
-4. **`vorschau.py`**: optional die Darstellung (CSS).
-5. **`docx_bauer.py`** + **Test** in `tests/test_vergleich.py`.
+1. **`docx_model.py`**: add the name to `ZEICHEN_EIGENSCHAFTEN` or `ABSATZ_EIGENSCHAFTEN`
+   and the default value to `STANDARD_ZEICHEN` or `STANDARD_ABSATZ`.
+   Read the XML element in `rpr_anwenden()` or `ppr_anwenden()`.
+2. **`vergleich.py`**: add a tolerance in `gleich()` if needed. Deriving, checking and the "rest" item
+   automatically cover all properties.
+3. **`hilfen.py`**: entry in `EIGENSCHAFT_KATEGORIE`, text in `zustand()` and `aufgabe_text()`, help in `HILFE`.
+4. **`vorschau.py`**: optionally the rendering (CSS).
+5. **`docx_bauer.py`** + a **test** in `tests/test_vergleich.py`.
 
-Eigenschaften der ganzen Seite (wie Querformat) stehen in `vergleich.py` in
-`_dokument_unterschiede()`, `_Pruefung.dokument()`, `_doc_fund()` und
-`DOKUMENT_EIGENSCHAFTEN`.
+Page-wide properties (like landscape) are handled in `vergleich.py` in
+`_dokument_unterschiede()`, `_Pruefung.dokument()`, `_doc_fund()` and `DOKUMENT_EIGENSCHAFTEN`.
 
-### Word-Vorlage
+### Word template
 
-`werkstatt/vorlage/` enthält die Teile einer mit Word 365 gespeicherten Datei
-(Formatvorlagen, Design, Einstellungen). Daraus baut `docx_bauer.py` die
-Standardaufgaben. Wer sie gegen eine andere Word-Datei tauscht (alle Teile außer
-`word/document.xml`), muss die Standardaufgaben neu erzeugen und die Tests laufen
-lassen. Formatvorlagen-Ids wie `berschrift1` stammen aus dieser Vorlage.
+`werkstatt/vorlage/` contains the parts of a file saved with Word 365 (styles, theme, settings).
+`docx_bauer.py` uses them to build the built-in exercises. If you replace them with another Word file
+(all parts except `word/document.xml`), regenerate the built-in exercises and run the tests.
+Style ids like `berschrift1` come from this template.
 
 ## B9. Tests
 
@@ -630,25 +602,20 @@ pip install -r requirements-dev.txt
 python -m pytest tests
 ```
 
-* `tests/test_vergleich.py`: Prüflogik mit nachgestellten Abgaben (richtig,
-  vergessen, zu viel formatiert, Tippfehler, andere Listen-Definition, Querformat,
-  Seitenzahl wie von Word eingefügt …)
-* `tests/test_app.py`: ganzer Ablauf im Browser-Ersatz (Trainer, Anmeldung,
-  Abgabe, Stufen, Export)
-* `tests/word_dateien/`: echte, mit Word gespeicherte Dateien
+* `tests/test_vergleich.py`: checking logic with simulated submissions (correct, forgotten,
+  over-formatted, typo, different list definition, landscape, page number inserted by Word …)
+* `tests/test_app.py`: complete flow with the Flask test client (trainer, login, submission, levels, export)
+* `tests/word_dateien/`: real files saved with Word
 
-Tipp: Kommt aus der Praxis eine Abgabe, die falsch bewertet wird, die Datei
-(mit Aufgabe und Lösung) nach `tests/word_dateien/` legen und einen Test dazu
-schreiben, bevor man die Prüfung ändert.
+Tip: if a real submission is graded incorrectly, put the file (with exercise and solution) into
+`tests/word_dateien/` and write a test for it before changing the checking logic.
 
-## B10. Bekannte Grenzen und Ideen
+## B10. Known limitations and ideas
 
-* Aufgaben werden heruntergeladen und wieder hochgeladen. Direktes Öffnen und
-  Speichern in Word (WebDAV) wäre bequemer, ist aber nicht eingebaut.
-* Unter den Standardaufgaben fehlt eine Bild-Aufgabe. Geprüft werden Bilder
-  aber schon (Anzahl).
-* Dateien, die mit LibreOffice statt Word gespeichert wurden, werden fast immer
-  richtig bewertet. Nach einem Seitenumbruch setzt LibreOffice aber den Abstand vor
-  dem Absatz auf 0. Das meldet der Punkt „Rest“ als Unterschied.
-* Mindestens Python 3.10. Im Code deshalb keine Neuerungen aus 3.11+ verwenden
-  (z. B. keinen Backslash in einem f-String-Ausdruck).
+* Exercises are downloaded and uploaded again. Opening and saving directly in Word (WebDAV) would be
+  more convenient, but is not built in.
+* None of the built-in exercises uses pictures yet, although pictures are already checked (count).
+* Files saved with LibreOffice instead of Word are almost always graded correctly. However, after a page
+  break LibreOffice sets the spacing before the paragraph to 0. The "rest" item reports this as a difference.
+* Requires Python 3.10 or newer. Therefore don't use features from 3.11+ in the code
+  (e.g. no backslash inside an f-string expression).
